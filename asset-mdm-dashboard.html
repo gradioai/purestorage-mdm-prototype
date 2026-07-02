@@ -455,6 +455,14 @@ const DOMAINS = { storage: {
     { id:'dc-nam', tier:'DC', name:'DC-NAM-01 · Santa Clara', icon:'🏭',
       children:[
         { id:'clu-fa-prod', tier:'CLUSTER', name:'CLU-FA-PROD-001', icon:'⚡',
+          facility:{
+            location:'ROW-C · RK-06–08 · Cage 12', coolingZone:'CRAC-ZONE-3',
+            pduFeeds:[
+              { id:'PDU-A-C07', feed:'A', status:'ok', currentDrawKW:14.2, capacityKW:20 },
+              { id:'PDU-B-C07', feed:'B', status:'ok', currentDrawKW:13.6, capacityKW:20 }
+            ],
+            totalPowerDrawKW:27.8, puePartial:1.28, wuePartial:0.42, lastTelemetryUpdate:'2026-07-01 09:40'
+          },
           children:[
             { id:'arr-prod01', tier:'ARRAY', name:'FA-//PSTG-PROD-01', icon:'🗄️', status:'active',
               serial:'PSA-FA-2026-00142', model:'FlashArray //X90 R3',
@@ -494,7 +502,8 @@ const DOMAINS = { storage: {
                 {system:'Jira Assets', status:'ok', time:'8m ago'}
               ],
               warrantyDays:87, rawCapacityTB:940,
-              financial:{ acquisitionCostUSD:612000, currentBookValueUSD:337000, depreciationMethod:'Straight-Line', usefulLifeYears:5, annualSupportCostUSD:78000, supportRenewalDate:'2026-09-26', costCenter:'CC-INFRA-7740' },
+              financial:{ acquisitionCostUSD:612000, currentBookValueUSD:337000, depreciationMethod:'Straight-Line', usefulLifeYears:5, annualSupportCostUSD:78000, supportRenewalDate:'2026-09-26', costCenter:'CC-INFRA-7740',
+                ownershipType:'OpEx (Subscription)', subscriptionProgram:'Evergreen//One', reserveCommitmentTB:750, usedTB:578, contractExpirationDate:'2028-04-01' },
               children:[
                 { id:'prod01-sh0', tier:'SHELF', name:'SH0 · Controller Shelf', icon:'📦', status:'active', serial:'PSSH-2023-SH0-001', model:'PS-SH-4U',
                   attrs:[{key:'Model',val:'PS-SH-4U'},{key:'Firmware',val:'7.4.1',mono:true},{key:'Warranty',val:'87d',color:'amber'},{key:'Source System',val:'Pure1 Cloud'},{key:'Parent Array',val:'FA-//PSTG-PROD-01'}],
@@ -541,7 +550,8 @@ const DOMAINS = { storage: {
               alerts:[],
               sourceSync:[ {system:'Pure1 Cloud', status:'ok', time:'6m ago'}, {system:'ServiceNow CMDB', status:'ok', time:'9m ago'} ],
               warrantyDays:512, rawCapacityTB:470,
-              financial:{ acquisitionCostUSD:340000, currentBookValueUSD:255000, depreciationMethod:'Straight-Line', usefulLifeYears:5, annualSupportCostUSD:45000, supportRenewalDate:'2027-11-02', costCenter:'CC-INFRA-7740' },
+              financial:{ acquisitionCostUSD:340000, currentBookValueUSD:255000, depreciationMethod:'Straight-Line', usefulLifeYears:5, annualSupportCostUSD:45000, supportRenewalDate:'2027-11-02', costCenter:'CC-INFRA-7740',
+                ownershipType:'CapEx (Owned)' },
               children:[
                 { id:'prod02-sh0', tier:'SHELF', name:'SH0 · Controller Shelf', icon:'📦', status:'active', serial:'PSSH-2024-SH0-201', model:'PS-SH-4U',
                   attrs:[{key:'Model',val:'PS-SH-4U'},{key:'Firmware',val:'7.4.1',mono:true},{key:'Warranty',val:'1.3y',color:'green'},{key:'Source System',val:'Pure1 Cloud'},{key:'Parent Array',val:'FA-//PSTG-PROD-02'}],
@@ -571,7 +581,8 @@ const DOMAINS = { storage: {
               alerts:[],
               sourceSync:[ {system:'Pure1 Cloud', status:'ok', time:'11m ago'}, {system:'Jira Assets', status:'ok', time:'20m ago'} ],
               warrantyDays:640, rawCapacityTB:150,
-              financial:{ acquisitionCostUSD:180000, currentBookValueUSD:120000, depreciationMethod:'Straight-Line', usefulLifeYears:4, annualSupportCostUSD:22000, supportRenewalDate:'2028-01-15', costCenter:'CC-PLAT-5510' },
+              financial:{ acquisitionCostUSD:180000, currentBookValueUSD:120000, depreciationMethod:'Straight-Line', usefulLifeYears:4, annualSupportCostUSD:22000, supportRenewalDate:'2028-01-15', costCenter:'CC-PLAT-5510',
+                ownershipType:'OpEx (Leased)', hardwareLeaseSchedule:{ leaseStartDate:'2024-01-15', leaseEndDate:'2027-01-14', monthlyPaymentUSD:3200, leaseType:'Operating Lease' } },
               children:[]
             },
             { id:'arr-qa01', tier:'ARRAY', name:'FB-//PSTG-QA-01 (unverified)', icon:'🗄️', status:'pending',
@@ -587,7 +598,8 @@ const DOMAINS = { storage: {
               alerts:[{level:'warn', msg:'Ingested from Jira Assets with no corroborating source — possible duplicate of FB-//PSTG-DEV-01.', time:'2d ago'}],
               sourceSync:[ {system:'Jira Assets', status:'warn', time:'2d ago'} ],
               warrantyDays:640, rawCapacityTB:120,
-              financial:{ acquisitionCostUSD:150000, currentBookValueUSD:130000, depreciationMethod:'Straight-Line', usefulLifeYears:4, annualSupportCostUSD:20000, supportRenewalDate:'2028-01-15', costCenter:'CC-PLAT-5510' },
+              financial:{ acquisitionCostUSD:150000, currentBookValueUSD:130000, depreciationMethod:'Straight-Line', usefulLifeYears:4, annualSupportCostUSD:20000, supportRenewalDate:'2028-01-15', costCenter:'CC-PLAT-5510',
+                ownershipType:'Unclassified (Pending Review)' },
               children:[]
             }
           ]
@@ -597,6 +609,15 @@ const DOMAINS = { storage: {
     { id:'dc-emea', tier:'DC', name:'DC-EMEA-01 · Amsterdam', icon:'🏭',
       children:[
         { id:'clu-fa-ams', tier:'CLUSTER', name:'CLU-FA-AMS-001', icon:'⚡',
+          facility:{
+            location:'Hall B · RK-14–16 · Cage 4', coolingZone:'CRAH-ZONE-1',
+            pduFeeds:[
+              { id:'PDU-A-B14', feed:'A', status:'ok', currentDrawKW:11.0, capacityKW:18 },
+              { id:'PDU-B-B14', feed:'B', status:'warning', currentDrawKW:16.9, capacityKW:18 }
+            ],
+            totalPowerDrawKW:27.9, puePartial:1.41, wuePartial:0.51, lastTelemetryUpdate:'2026-07-01 06:15',
+            powerAlert:'Localized power draw spike on PDU-B-B14 (Feed B, 93.9% of circuit capacity) — correlates with FA-//PSTG-AMS-02 Controller B failover event at 06:12 UTC.'
+          },
           children:[
             { id:'arr-ams01', tier:'ARRAY', name:'FA-//PSTG-AMS-01', icon:'🗄️', status:'active',
               serial:'PSA-FA-2026-00310', model:'FlashArray //X50 R3',
@@ -616,7 +637,8 @@ const DOMAINS = { storage: {
               alerts:[],
               sourceSync:[ {system:'Pure1 Cloud', status:'ok', time:'5m ago'}, {system:'ServiceNow CMDB', status:'ok', time:'7m ago'}, {system:'SAP AM Module', status:'ok', time:'15m ago'} ],
               warrantyDays:900, rawCapacityTB:380,
-              financial:{ acquisitionCostUSD:265000, currentBookValueUSD:230000, depreciationMethod:'Straight-Line', usefulLifeYears:5, annualSupportCostUSD:34000, supportRenewalDate:'2029-01-01', costCenter:'CC-EMEA-3301' },
+              financial:{ acquisitionCostUSD:265000, currentBookValueUSD:230000, depreciationMethod:'Straight-Line', usefulLifeYears:5, annualSupportCostUSD:34000, supportRenewalDate:'2029-01-01', costCenter:'CC-EMEA-3301',
+                ownershipType:'CapEx (Owned)' },
               children:[]
             },
             { id:'arr-ams02', tier:'ARRAY', name:'FA-//PSTG-AMS-02', icon:'🗄️', status:'critical',
@@ -636,11 +658,13 @@ const DOMAINS = { storage: {
               governance:{dqScore:81, cmdbSync:'ok', sapDelta:'pending', certifiedDate:'2026-05-30', steward:'Person3', mergeStatus:'pending', confidence:0.9},
               alerts:[
                 {level:'crit', msg:'Controller B failover event at 06:12 UTC — running on single controller.', time:'3h ago'},
-                {level:'warn', msg:'Capacity at 89.1% — approaching critical threshold.', time:'5h ago'}
+                {level:'warn', msg:'Capacity at 89.1% — approaching critical threshold.', time:'5h ago'},
+                {level:'warn', msg:'Evergreen//One reserve utilization at 93% (205 of 220 TB committed) — evaluate reserve expansion before on-demand overage charges apply.', time:'5h ago'}
               ],
               sourceSync:[ {system:'Pure1 Cloud', status:'ok', time:'3m ago'}, {system:'ServiceNow CMDB', status:'ok', time:'10m ago'}, {system:'SAP AM Module', status:'warn', time:'Delta conflict'} ],
               warrantyDays:300, rawCapacityTB:300,
-              financial:{ acquisitionCostUSD:265000, currentBookValueUSD:150000, depreciationMethod:'Straight-Line', usefulLifeYears:5, annualSupportCostUSD:34000, supportRenewalDate:'2026-09-15', costCenter:'CC-EMEA-3301' },
+              financial:{ acquisitionCostUSD:265000, currentBookValueUSD:150000, depreciationMethod:'Straight-Line', usefulLifeYears:5, annualSupportCostUSD:34000, supportRenewalDate:'2026-09-15', costCenter:'CC-EMEA-3301',
+                ownershipType:'OpEx (Subscription)', subscriptionProgram:'Evergreen//One', reserveCommitmentTB:220, usedTB:205, contractExpirationDate:'2026-12-01' },
               children:[]
             }
           ]
@@ -1026,7 +1050,7 @@ const TAB_META = {
   hierarchy: { title:'Asset Hierarchy — Golden Record View', sub:'click any node to inspect its golden record; click a rollup node again to collapse its branch' },
   golden: { title:'Golden Records', sub:'Flattened view of all mastered array and component records' },
   governance: { title:'Governance', sub:'Data quality, sync status, and stewardship per array' },
-  financial: { title:'Financial View', sub:'Acquisition cost, depreciation, and support renewal tracking for mastered assets' },
+  financial: { title:'Financial View', sub:'Acquisition cost, depreciation, subscription reserves, lease schedules, and CapEx/OpEx ownership tracking' },
   dq: { title:'Data Quality', sub:'Golden record confidence scores across the fleet' },
   lineage: { title:'Lineage', sub:'End-to-end hierarchy for the last selected asset' },
   audit: { title:'Audit Log', sub:'Chronological record of MDM stewardship actions this session' }
@@ -1228,6 +1252,27 @@ function renderRollup(node){
 
   const emptyNote = (!node.children || !node.children.length) ? `<div class="placeholder-panel">No mastered assets under ${escapeHtml(node.name)} yet.${node.id==='dc-apac' ? ' 5 assets are tracked in the onboarding queue pending deployment (not yet part of the Asset MDM golden record set).' : ''}</div>` : '';
 
+  const facilityHtml = node.facility ? `
+    <div class="asset-card section-gap">
+      <div class="panel-header"><span>🏗️</span><h3>Facility &amp; Power — Spatial/Power Domain</h3><span class="ml" style="font-size:10px;color:var(--text-muted)">feeds PUE/WUE &amp; ESG reporting</span></div>
+      <div class="attr-grid">
+        <div class="attr-item"><div class="attr-key">Location</div><div class="attr-val mono">${escapeHtml(node.facility.location)}</div></div>
+        <div class="attr-item"><div class="attr-key">Cooling Zone</div><div class="attr-val">${escapeHtml(node.facility.coolingZone)}</div></div>
+        <div class="attr-item"><div class="attr-key">Total Power Draw</div><div class="attr-val mono">${node.facility.totalPowerDrawKW} kW</div></div>
+        <div class="attr-item"><div class="attr-key">Partial PUE</div><div class="attr-val mono">${node.facility.puePartial}</div></div>
+        <div class="attr-item"><div class="attr-key">Partial WUE</div><div class="attr-val mono">${node.facility.wuePartial}</div></div>
+        <div class="attr-item"><div class="attr-key">Telemetry Updated</div><div class="attr-val mono">${escapeHtml(node.facility.lastTelemetryUpdate)}</div></div>
+      </div>
+      <div class="chip-row">
+        ${node.facility.pduFeeds.map(p => `<div class="chip" style="${p.status==='warning'?'color:var(--amber);border-color:rgba(245,158,11,0.4)':''}">🔌 ${escapeHtml(p.id)} (Feed ${p.feed}) · ${p.currentDrawKW}/${p.capacityKW} kW</div>`).join('')}
+      </div>
+      ${node.facility.powerAlert ? `
+      <div class="alerts-mini" style="margin:0 20px 16px;">
+        <div class="panel-header"><span>⚡</span><h3>Power Anomaly Flag</h3></div>
+        <div class="alert-item"><div class="alert-dot warn"></div><div class="alert-msg">${escapeHtml(node.facility.powerAlert)}</div><div class="alert-time">live</div></div>
+      </div>` : ''}
+    </div>` : '';
+
   return `
     <div class="asset-card">
       <div class="asset-card-header">
@@ -1247,6 +1292,7 @@ function renderRollup(node){
         <tbody>${childRows}</tbody>
       </table>` : emptyNote}
     </div>
+    ${facilityHtml}
     ${alertsHtml}
   `;
 }
@@ -1319,12 +1365,26 @@ function renderGovernanceTab(){
     </div>`;
 }
 
+function commercialTerms(f){
+  if(f.subscriptionProgram) return `${escapeHtml(f.subscriptionProgram)} · Reserve ${f.reserveCommitmentTB}TB`;
+  if(f.hardwareLeaseSchedule) return `${escapeHtml(f.hardwareLeaseSchedule.leaseType)} · ends ${f.hardwareLeaseSchedule.leaseEndDate}`;
+  if(f.ownershipType && f.ownershipType.startsWith('Unclassified')) return 'Pending commercial classification';
+  return 'Outright purchase';
+}
+function keyDate(f){
+  if(f.subscriptionProgram) return { date:f.contractExpirationDate, label:'contract renewal' };
+  if(f.hardwareLeaseSchedule) return { date:f.hardwareLeaseSchedule.leaseEndDate, label:'lease end' };
+  return { date:f.supportRenewalDate, label:'support renewal' };
+}
+
 function renderFinancialTab(){
   const arrays = flatten(DOMAINS.storage).filter(n => n.tier === 'ARRAY' && n.financial);
   const totalCapex = arrays.reduce((s,a) => s + a.financial.acquisitionCostUSD, 0);
   const totalBook = arrays.reduce((s,a) => s + a.financial.currentBookValueUSD, 0);
   const totalSupport = arrays.reduce((s,a) => s + a.financial.annualSupportCostUSD, 0);
   const renewalsDueSoon = arrays.filter(a => daysUntil(a.financial.supportRenewalDate) <= 90).length;
+  const subscriptionArrays = arrays.filter(a => a.financial.subscriptionProgram);
+  const reserveBreachRisk = subscriptionArrays.filter(a => (a.financial.usedTB / a.financial.reserveCommitmentTB) >= 0.9).length;
 
   const byCC = {};
   arrays.forEach(a => {
@@ -1336,18 +1396,29 @@ function renderFinancialTab(){
     <div class="stat-card"><div class="stat-val c-cyan">$${Math.round(v.book/1000)}k</div><div class="stat-label">${escapeHtml(cc)} · ${v.count} asset(s)</div><div class="stat-delta">$${Math.round(v.support/1000)}k/yr support</div></div>
   `).join('');
 
+  const reserveRows = subscriptionArrays.map(a => {
+    const pct = Math.round((a.financial.usedTB / a.financial.reserveCommitmentTB) * 100);
+    const color = pct >= 90 ? 'var(--red)' : pct >= 75 ? 'var(--amber)' : 'var(--green)';
+    return `<div class="dq-bar-row">
+      <div class="dq-bar-name">${escapeHtml(a.name)}<br><span style="color:var(--text-muted);font-size:10px;">${a.financial.usedTB} / ${a.financial.reserveCommitmentTB} TB reserved</span></div>
+      <div class="dq-bar-track"><div class="dq-bar-fill" style="width:${Math.min(pct,100)}%;background:${color}"></div></div>
+      <div class="dq-bar-val" style="color:${color}">${pct}%</div>
+    </div>`;
+  }).join('');
+
   const rows = arrays.map(a => {
-    const d = daysUntil(a.financial.supportRenewalDate);
-    const renewColor = d <= 0 ? 'var(--red)' : d <= 90 ? 'var(--amber)' : 'var(--green)';
-    const renewLabel = d <= 0 ? 'OVERDUE' : d + 'd';
+    const kd = keyDate(a.financial);
+    const d = kd.date ? daysUntil(kd.date) : null;
+    const dateColor = d == null ? 'var(--text-secondary)' : d <= 0 ? 'var(--red)' : d <= 90 ? 'var(--amber)' : 'var(--green)';
+    const dateLabel = d == null ? '—' : (d <= 0 ? 'OVERDUE' : d + 'd');
     return `<tr>
       <td class="primary" data-nav-tab="${a.id}">${a.icon||''} ${escapeHtml(a.name)}</td>
+      <td>${escapeHtml(a.financial.ownershipType||'—')}</td>
+      <td>${commercialTerms(a.financial)}</td>
       <td class="mono">${escapeHtml(a.financial.costCenter)}</td>
-      <td class="mono">$${a.financial.acquisitionCostUSD.toLocaleString()}</td>
       <td class="mono">$${a.financial.currentBookValueUSD.toLocaleString()}</td>
-      <td>${escapeHtml(a.financial.depreciationMethod)} · ${a.financial.usefulLifeYears}y</td>
       <td class="mono">$${a.financial.annualSupportCostUSD.toLocaleString()}/yr</td>
-      <td class="mono" style="color:${renewColor}">${a.financial.supportRenewalDate} (${renewLabel})</td>
+      <td class="mono" style="color:${dateColor}">${kd.date ? kd.date + ' (' + dateLabel + ')' : '—'} <span style="color:var(--text-muted)">· ${kd.label}</span></td>
     </tr>`;
   }).join('');
 
@@ -1357,19 +1428,24 @@ function renderFinancialTab(){
       <div class="stat-card"><div class="stat-val c-green">$${Math.round(totalBook/1000)}k</div><div class="stat-label">Current Book Value</div><div class="stat-delta">Straight-line depreciation</div></div>
       <div class="stat-card"><div class="stat-val c-cyan">$${Math.round(totalSupport/1000)}k/yr</div><div class="stat-label">Annual Support Spend</div><div class="stat-delta">Across ${arrays.length} arrays</div></div>
       <div class="stat-card"><div class="stat-val c-amber">${renewalsDueSoon}</div><div class="stat-label">Renewals Due (&lt;90d)</div><div class="stat-delta ${renewalsDueSoon?'warn':''}">${renewalsDueSoon ? '⚠ Budget for renewal' : 'None'}</div></div>
+      <div class="stat-card"><div class="stat-val c-purple">${reserveBreachRisk}</div><div class="stat-label">Subscription Reserves &gt;90% Used</div><div class="stat-delta ${reserveBreachRisk?'warn':''}">${reserveBreachRisk ? '⚠ Overage risk' : 'None'}</div></div>
     </div>
     <div class="asset-card">
       <div class="panel-header"><span>💰</span><h3>Cost Center Breakdown</h3></div>
       <div class="stat-strip" style="border:none;">${ccCards}</div>
     </div>
     <div class="asset-card section-gap">
+      <div class="panel-header"><span>📜</span><h3>Subscriptions &amp; Commercial Contracts — Reserve Utilization</h3><span class="ml" style="font-size:10px;color:var(--text-muted)">Evergreen//One reserve commitments</span></div>
+      ${reserveRows || '<div class="placeholder-panel">No subscription-backed arrays in this sample.</div>'}
+    </div>
+    <div class="asset-card section-gap">
       <div class="panel-header"><span>📄</span><h3>Financial Detail — Storage Arrays</h3></div>
       <table class="children-table">
-        <thead><tr><th>Array</th><th>Cost Center</th><th>Acquisition Cost</th><th>Book Value</th><th>Depreciation</th><th>Annual Support</th><th>Renewal Date</th></tr></thead>
+        <thead><tr><th>Array</th><th>Ownership</th><th>Commercial Terms</th><th>Cost Center</th><th>Book Value</th><th>Annual Support</th><th>Key Date</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>
-    <div class="placeholder-panel" style="text-align:left;padding:12px 20px;">Financial attributes are currently tracked for the Storage Arrays domain only — Network Fabric, Host Connectors, and Cloud Volumes don't carry cost master data in this prototype yet.</div>
+    <div class="placeholder-panel" style="text-align:left;padding:12px 20px;">Financial attributes (incl. subscription reserves, lease schedules, and CapEx/OpEx ownership type) are currently tracked for the Storage Arrays domain only — Network Fabric, Host Connectors, and Cloud Volumes don't carry cost master data in this prototype yet.</div>
   `;
 }
 

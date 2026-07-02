@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mdm.purestorage.example/schemas/product-item.schema.json",
+  "title": "ProductItem",
+  "description": "Golden record for a sellable/orderable storage product item (SKU) in PureStorage's Product MDM domain. One ProductItem hangs off exactly one ProductModel, which in turn belongs to a ProductFamily.",
+  "type": "object",
+  "required": [
+    "productItemId",
+    "name",
+    "productFamilyId",
+    "productModelId",
+    "status",
+    "unitOfMeasure",
+    "specifications",
+    "classification",
+    "sourceSystems",
+    "governance"
+  ],
+  "properties": {
+    "productItemId": {
+      "type": "string",
+      "description": "MDM-assigned golden record identifier, stable across source systems.",
+      "pattern": "^PI-[0-9A-Z]{6,}$"
+    },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "productFamilyId": { "type": "string", "description": "FK -> ProductFamily.productFamilyId" },
+    "productModelId": { "type": "string", "description": "FK -> ProductModel.productModelId" },
+    "manufacturerPartNumber": { "type": "string" },
+    "gtin": { "type": "string", "pattern": "^[0-9]{12,14}$" },
+    "status": {
+      "type": "string",
+      "enum": ["Active", "EndOfSale", "EndOfLife", "PendingReview", "Merged", "Retired"],
+      "description": "Golden-record lifecycle/stewardship status, distinct from commercial lifecycle dates below."
+    },
+    "unitOfMeasure": { "type": "string", "enum": ["EA"] },
+    "countryOfOrigin": { "type": "string", "description": "ISO 3166-1 alpha-2" },
+    "lifecycle": {
+      "type": "object",
+      "properties": {
+        "generallyAvailableDate": { "type": "string", "format": "date" },
+        "endOfSaleDate": { "type": ["string", "null"], "format": "date" },
+        "endOfSupportDate": { "type": ["string", "null"], "format": "date" }
+      }
+    },
+    "specifications": { "$ref": "#/$defs/Specifications" },
+    "classification": { "$ref": "#/$defs/Classification" },
+    "relatedItems": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/RelatedItem" }
+    },
+    "sourceSystems": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/SourceSystemXref" },
+      "description": "Crosswalk of contributing source records that were matched/merged into this golden record."
+    },
+    "governance": { "$ref": "#/$defs/Governance" }
+  },
+  "$defs": {
+    "Specifications": {
+      "type": "object",
+      "description": "Technical attributes; sparse by design since attribute sets vary across Block/File/Object platforms.",
+      "properties": {
+        "rawCapacityTB": { "type": "number", "minimum": 0 },
+        "effectiveCapacityTB": { "type": "number", "minimum": 0 },
+        "driveType": { "type": "string", "enum": ["NVMe", "SAS-SSD", "DFM", "NL-SAS"] },
+        "interfaceProtocol": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["FC", "iSCSI", "NVMe-oF", "NFS", "SMB", "S3"] }
+        },
+        "controllerType": { "type": "string" },
+        "rackUnits": { "type": "integer", "minimum": 1 },
+        "powerConsumptionWatts": { "type": "number", "minimum": 0 },
+        "weightKg": { "type": "number", "minimum": 0 },
+        "encryptionAtRest": { "type": "boolean" },
+        "redundancy": { "type": "string", "enum": ["N+1", "N+2", "Dual-Controller", "None"] }
+      }
+    },
+    "Classification": {
+      "type": "object",
+      "required": ["productCategory"],
+      "properties": {
+        "unspscCode": { "type": "string", "pattern": "^[0-9]{8}$" },
+        "hsCode": { "type": "string" },
+        "productCategory": { "type": "string" },
+        "productSubCategory": { "type": "string" }
+      }
+    },
+    "RelatedItem": {
+      "type": "object",
+      "required": ["relationshipType", "relatedProductItemId"],
+      "properties": {
+        "relationshipType": {
+          "type": "string",
+          "enum": ["Replaces", "ReplacedBy", "Accessory", "Bundle", "Requires"]
+        },
+        "relatedProductItemId": { "type": "string" }
+      }
+    },
+    "SourceSystemXref": {
+      "type": "object",
+      "required": ["sourceSystem", "sourceRecordId", "lastSyncedAt"],
+      "properties": {
+        "sourceSystem": {
+          "type": "string",
+          "enum": ["SAP_ERP", "SALESFORCE_CRM", "AGILE_PLM", "ORACLE_EBS"]
+        },
+        "sourceRecordId": { "type": "string" },
+        "sourceStatus": { "type": "string" },
+        "lastSyncedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Governance": {
+      "type": "object",
+      "required": ["goldenRecordConfidenceScore", "survivorshipRule", "dataSteward", "createdAt", "updatedAt"],
+      "properties": {
+        "goldenRecordConfidenceScore": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Match/merge confidence that contributing source records represent the same real-world item."
+        },
+        "survivorshipRule": {
+          "type": "string",
+          "description": "Rule used to pick winning field values across sources, e.g. 'most-recent-source' or 'PLM-is-system-of-record'."
+        },
+        "dataSteward": { "type": "string" },
+        "matchRuleVersion": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

@@ -1,0 +1,293 @@
+{
+  "productItems": [
+    {
+      "productItemId": "PI-100201",
+      "name": "FlashArray//X R4 - 20TB NVMe, Dual Controller",
+      "description": "FlashArray//X R4 chassis, 20TB effective capacity, NVMe DirectFlash, dual controller HA",
+      "productFamilyId": "PF-0001",
+      "productModelId": "PM-0011",
+      "manufacturerPartNumber": "FA-X20R4-DC",
+      "gtin": "00812345000123",
+      "status": "Active",
+      "unitOfMeasure": "EA",
+      "countryOfOrigin": "US",
+      "lifecycle": {
+        "generallyAvailableDate": "2023-04-01",
+        "endOfSaleDate": null,
+        "endOfSupportDate": null
+      },
+      "specifications": {
+        "rawCapacityTB": 24.4,
+        "effectiveCapacityTB": 20,
+        "driveType": "NVMe",
+        "interfaceProtocol": ["FC", "iSCSI", "NVMe-oF"],
+        "controllerType": "R4-DC",
+        "rackUnits": 3,
+        "powerConsumptionWatts": 900,
+        "weightKg": 42.5,
+        "encryptionAtRest": true,
+        "redundancy": "Dual-Controller"
+      },
+      "classification": {
+        "unspscCode": "43201803",
+        "hsCode": "8471.70",
+        "productCategory": "Storage Systems",
+        "productSubCategory": "All-Flash Block Array"
+      },
+      "relatedItems": [
+        { "relationshipType": "Replaces", "relatedProductItemId": "PI-100101" }
+      ],
+      "sourceSystems": [
+        {
+          "sourceSystem": "AGILE_PLM",
+          "sourceRecordId": "PLM-FAX20R4DC-001",
+          "sourceStatus": "Released",
+          "lastSyncedAt": "2026-06-28T09:15:00Z"
+        },
+        {
+          "sourceSystem": "SAP_ERP",
+          "sourceRecordId": "SAP-MAT-9004521",
+          "sourceStatus": "Active",
+          "lastSyncedAt": "2026-06-28T09:16:12Z"
+        },
+        {
+          "sourceSystem": "SALESFORCE_CRM",
+          "sourceRecordId": "SF-PROD-00K3X9",
+          "sourceStatus": "Orderable",
+          "lastSyncedAt": "2026-06-27T22:04:45Z"
+        }
+      ],
+      "governance": {
+        "goldenRecordConfidenceScore": 0.98,
+        "survivorshipRule": "PLM-is-system-of-record; commercial fields (status, orderability) survive from SAP/Salesforce",
+        "dataSteward": "product-mdm-team@purestorage.example",
+        "matchRuleVersion": "v3.2",
+        "createdAt": "2023-03-15T10:00:00Z",
+        "updatedAt": "2026-06-28T09:16:12Z"
+      }
+    },
+    {
+      "productItemId": "PI-100101",
+      "name": "FlashArray//X R3 - 20TB NVMe, Dual Controller",
+      "description": "Prior-generation FlashArray//X R3 chassis, 20TB effective capacity",
+      "productFamilyId": "PF-0001",
+      "productModelId": "PM-0012",
+      "manufacturerPartNumber": "FA-X20R3-DC",
+      "gtin": "00812345000024",
+      "status": "EndOfLife",
+      "unitOfMeasure": "EA",
+      "countryOfOrigin": "US",
+      "lifecycle": {
+        "generallyAvailableDate": "2020-02-01",
+        "endOfSaleDate": "2023-04-01",
+        "endOfSupportDate": "2028-04-01"
+      },
+      "specifications": {
+        "rawCapacityTB": 24.4,
+        "effectiveCapacityTB": 20,
+        "driveType": "NVMe",
+        "interfaceProtocol": ["FC", "iSCSI"],
+        "controllerType": "R3-DC",
+        "rackUnits": 3,
+        "powerConsumptionWatts": 1050,
+        "weightKg": 44.1,
+        "encryptionAtRest": true,
+        "redundancy": "Dual-Controller"
+      },
+      "classification": {
+        "unspscCode": "43201803",
+        "hsCode": "8471.70",
+        "productCategory": "Storage Systems",
+        "productSubCategory": "All-Flash Block Array"
+      },
+      "relatedItems": [
+        { "relationshipType": "ReplacedBy", "relatedProductItemId": "PI-100201" }
+      ],
+      "sourceSystems": [
+        {
+          "sourceSystem": "AGILE_PLM",
+          "sourceRecordId": "PLM-FAX20R3DC-001",
+          "sourceStatus": "Obsolete",
+          "lastSyncedAt": "2026-01-05T08:00:00Z"
+        },
+        {
+          "sourceSystem": "SAP_ERP",
+          "sourceRecordId": "SAP-MAT-8801190",
+          "sourceStatus": "Inactive",
+          "lastSyncedAt": "2026-01-05T08:01:30Z"
+        }
+      ],
+      "governance": {
+        "goldenRecordConfidenceScore": 0.97,
+        "survivorshipRule": "PLM-is-system-of-record; commercial fields (status, orderability) survive from SAP/Salesforce",
+        "dataSteward": "product-mdm-team@purestorage.example",
+        "matchRuleVersion": "v3.2",
+        "createdAt": "2020-01-20T10:00:00Z",
+        "updatedAt": "2026-01-05T08:01:30Z"
+      }
+    },
+    {
+      "productItemId": "PI-100310",
+      "name": "FlashArray//C R4 - 100TB QLC, Dual Controller",
+      "description": "Capacity-optimized FlashArray//C R4 chassis using QLC DirectFlash Modules",
+      "productFamilyId": "PF-0001",
+      "productModelId": "PM-0013",
+      "manufacturerPartNumber": "FA-C100R4-DC",
+      "gtin": "00812345000321",
+      "status": "Active",
+      "unitOfMeasure": "EA",
+      "countryOfOrigin": "US",
+      "lifecycle": {
+        "generallyAvailableDate": "2023-09-01",
+        "endOfSaleDate": null,
+        "endOfSupportDate": null
+      },
+      "specifications": {
+        "rawCapacityTB": 131,
+        "effectiveCapacityTB": 100,
+        "driveType": "DFM",
+        "interfaceProtocol": ["FC", "iSCSI"],
+        "controllerType": "R4-DC",
+        "rackUnits": 3,
+        "powerConsumptionWatts": 1100,
+        "weightKg": 46.0,
+        "encryptionAtRest": true,
+        "redundancy": "Dual-Controller"
+      },
+      "classification": {
+        "unspscCode": "43201803",
+        "hsCode": "8471.70",
+        "productCategory": "Storage Systems",
+        "productSubCategory": "Capacity-Optimized Flash Array"
+      },
+      "relatedItems": [],
+      "sourceSystems": [
+        {
+          "sourceSystem": "AGILE_PLM",
+          "sourceRecordId": "PLM-FAC100R4DC-001",
+          "sourceStatus": "Released",
+          "lastSyncedAt": "2026-06-20T11:00:00Z"
+        },
+        {
+          "sourceSystem": "SAP_ERP",
+          "sourceRecordId": "SAP-MAT-9010877",
+          "sourceStatus": "Active",
+          "lastSyncedAt": "2026-06-20T11:02:00Z"
+        }
+      ],
+      "governance": {
+        "goldenRecordConfidenceScore": 1.0,
+        "survivorshipRule": "PLM-is-system-of-record; commercial fields (status, orderability) survive from SAP/Salesforce",
+        "dataSteward": "product-mdm-team@purestorage.example",
+        "matchRuleVersion": "v3.2",
+        "createdAt": "2023-08-10T09:30:00Z",
+        "updatedAt": "2026-06-20T11:02:00Z"
+      }
+    },
+    {
+      "productItemId": "PI-100450",
+      "name": "FlashBlade//S200",
+      "description": "FlashBlade//S unified fast file and object platform, S200 blade configuration",
+      "productFamilyId": "PF-0002",
+      "productModelId": "PM-0021",
+      "manufacturerPartNumber": "FB-S200-STD",
+      "gtin": "00812345000512",
+      "status": "Active",
+      "unitOfMeasure": "EA",
+      "countryOfOrigin": "US",
+      "lifecycle": {
+        "generallyAvailableDate": "2022-11-01",
+        "endOfSaleDate": null,
+        "endOfSupportDate": null
+      },
+      "specifications": {
+        "rawCapacityTB": 96,
+        "effectiveCapacityTB": 75,
+        "driveType": "DFM",
+        "interfaceProtocol": ["NFS", "SMB", "S3"],
+        "controllerType": "S-Blade",
+        "rackUnits": 1,
+        "powerConsumptionWatts": 500,
+        "weightKg": 12.3,
+        "encryptionAtRest": true,
+        "redundancy": "N+1"
+      },
+      "classification": {
+        "unspscCode": "43201803",
+        "hsCode": "8471.70",
+        "productCategory": "Storage Systems",
+        "productSubCategory": "Unified File & Object Storage"
+      },
+      "relatedItems": [
+        { "relationshipType": "Requires", "relatedProductItemId": "PI-100460" }
+      ],
+      "sourceSystems": [
+        {
+          "sourceSystem": "AGILE_PLM",
+          "sourceRecordId": "PLM-FBS200-001",
+          "sourceStatus": "Released",
+          "lastSyncedAt": "2026-06-15T14:00:00Z"
+        },
+        {
+          "sourceSystem": "ORACLE_EBS",
+          "sourceRecordId": "EBS-ITEM-771244",
+          "sourceStatus": "Active",
+          "lastSyncedAt": "2026-06-15T14:05:00Z"
+        }
+      ],
+      "governance": {
+        "goldenRecordConfidenceScore": 0.95,
+        "survivorshipRule": "PLM-is-system-of-record; commercial fields survive from Oracle EBS",
+        "dataSteward": "product-mdm-team@purestorage.example",
+        "matchRuleVersion": "v3.2",
+        "createdAt": "2022-10-05T10:00:00Z",
+        "updatedAt": "2026-06-15T14:05:00Z"
+      }
+    },
+    {
+      "productItemId": "PI-100451",
+      "name": "FlashBlade S200 Base Unit (unverified duplicate candidate)",
+      "description": "Record ingested from Salesforce quoting tool; not yet confirmed as distinct from PI-100450",
+      "productFamilyId": "PF-0002",
+      "productModelId": "PM-0021",
+      "manufacturerPartNumber": "FB-S200-STD",
+      "status": "PendingReview",
+      "unitOfMeasure": "EA",
+      "countryOfOrigin": "US",
+      "lifecycle": {
+        "generallyAvailableDate": "2022-11-01",
+        "endOfSaleDate": null,
+        "endOfSupportDate": null
+      },
+      "specifications": {
+        "rawCapacityTB": 96,
+        "effectiveCapacityTB": 75,
+        "driveType": "DFM",
+        "interfaceProtocol": ["NFS", "S3"],
+        "rackUnits": 1,
+        "redundancy": "N+1"
+      },
+      "classification": {
+        "productCategory": "Storage Systems",
+        "productSubCategory": "Unified File & Object Storage"
+      },
+      "relatedItems": [],
+      "sourceSystems": [
+        {
+          "sourceSystem": "SALESFORCE_CRM",
+          "sourceRecordId": "SF-PROD-00K4Z2",
+          "sourceStatus": "Draft",
+          "lastSyncedAt": "2026-06-29T08:30:00Z"
+        }
+      ],
+      "governance": {
+        "goldenRecordConfidenceScore": 0.61,
+        "survivorshipRule": "below auto-merge threshold (0.85) - queued for steward review against PI-100450",
+        "dataSteward": "product-mdm-team@purestorage.example",
+        "matchRuleVersion": "v3.2",
+        "createdAt": "2026-06-29T08:30:00Z",
+        "updatedAt": "2026-06-29T08:30:00Z"
+      }
+    }
+  ]
+}

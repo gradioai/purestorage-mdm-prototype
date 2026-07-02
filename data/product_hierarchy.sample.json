@@ -1,0 +1,52 @@
+{
+  "productFamilies": [
+    {
+      "productFamilyId": "PF-0001",
+      "name": "FlashArray",
+      "description": "All-flash block storage platform",
+      "platformType": "Block",
+      "status": "Active"
+    },
+    {
+      "productFamilyId": "PF-0002",
+      "name": "FlashBlade",
+      "description": "Unified fast file and object storage platform",
+      "platformType": "Unified",
+      "status": "Active"
+    }
+  ],
+  "productModels": [
+    {
+      "productModelId": "PM-0011",
+      "productFamilyId": "PF-0001",
+      "name": "FlashArray//X",
+      "generation": "R4",
+      "formFactorClass": "Rackmount",
+      "status": "Active"
+    },
+    {
+      "productModelId": "PM-0012",
+      "productFamilyId": "PF-0001",
+      "name": "FlashArray//X",
+      "generation": "R3",
+      "formFactorClass": "Rackmount",
+      "status": "EndOfSale"
+    },
+    {
+      "productModelId": "PM-0013",
+      "productFamilyId": "PF-0001",
+      "name": "FlashArray//C",
+      "generation": "R4",
+      "formFactorClass": "Rackmount",
+      "status": "Active"
+    },
+    {
+      "productModelId": "PM-0021",
+      "productFamilyId": "PF-0002",
+      "name": "FlashBlade//S",
+      "generation": "S200",
+      "formFactorClass": "Blade",
+      "status": "Active"
+    }
+  ]
+}

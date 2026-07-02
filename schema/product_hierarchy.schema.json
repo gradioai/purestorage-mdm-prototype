@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mdm.purestorage.example/schemas/product-hierarchy.schema.json",
+  "title": "ProductHierarchy",
+  "description": "Reference (dimension) entities for the Product MDM hierarchy: ProductFamily is the top-level grouping (e.g. FlashArray), ProductModel is a generation/line within a family (e.g. FlashArray//X). ProductItem golden records (see product_item.schema.json) hang off a ProductModel.",
+  "$defs": {
+    "ProductFamily": {
+      "type": "object",
+      "required": ["productFamilyId", "name", "platformType", "status"],
+      "properties": {
+        "productFamilyId": { "type": "string", "pattern": "^PF-[0-9A-Z]{4,}$" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "platformType": {
+          "type": "string",
+          "enum": ["Block", "File", "Object", "Unified", "Subscription"]
+        },
+        "status": { "type": "string", "enum": ["Active", "Retired"] }
+      }
+    },
+    "ProductModel": {
+      "type": "object",
+      "required": ["productModelId", "productFamilyId", "name", "generation", "status"],
+      "properties": {
+        "productModelId": { "type": "string", "pattern": "^PM-[0-9A-Z]{4,}$" },
+        "productFamilyId": { "type": "string", "description": "FK -> ProductFamily.productFamilyId" },
+        "name": { "type": "string" },
+        "generation": { "type": "string", "description": "Generation/revision label, e.g. R4, S-series" },
+        "formFactorClass": { "type": "string", "enum": ["Rackmount", "Blade", "Appliance", "Virtual"] },
+        "status": { "type": "string", "enum": ["Active", "EndOfSale", "EndOfLife"] }
+      }
+    }
+  }
+}

@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pure Storage — Asset MDM Console</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg-base:       #0A0C10;
+    --bg-surface:    #0F1218;
+    --bg-panel:      #141820;
+    --bg-card:       #1A2030;
+    --bg-hover:      #1F2840;
+    --border:        #1E2A3A;
+    --border-lit:    #2A3A52;
+    --pure-orange:   #FF6B35;
+    --pure-orange-d: #CC4A15;
+    --pure-cyan:     #00D4FF;
+    --pure-cyan-d:   #0099CC;
+    --text-primary:  #E8EDF5;
+    --text-secondary:#8A9BB5;
+    --text-muted:    #4A5870;
+    --green:         #22C55E;
+    --amber:         #F59E0B;
+    --red:           #EF4444;
+    --purple:        #8B5CF6;
+    --tier1:         #FF6B35;
+    --tier2:         #00D4FF;
+    --tier3:         #22C55E;
+    --tier4:         #8B5CF6;
+    --tier5:         #F59E0B;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-base);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topnav {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    height: 52px;
+    padding: 0 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; margin-right: 32px; }
+  .logo-mark {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, var(--pure-orange), #FF9A62);
+    border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; color: white; letter-spacing: -1px; flex-shrink: 0;
+  }
+  .logo-text { font-size: 13px; font-weight: 600; color: var(--text-primary); letter-spacing: 0.02em; }
+  .logo-sub  { font-size: 10px; color: var(--pure-orange); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+  .nav-tabs { display: flex; height: 100%; }
+  .nav-tab {
+    display: flex; align-items: center; gap: 6px; padding: 0 16px;
+    font-size: 12px; font-weight: 500; color: var(--text-secondary);
+    border-bottom: 2px solid transparent; cursor: pointer; transition: all 0.15s; white-space: nowrap;
+  }
+  .nav-tab:hover { color: var(--text-primary); background: var(--bg-panel); }
+  .nav-tab.active { color: var(--pure-orange); border-bottom-color: var(--pure-orange); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .nav-badge {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 10px; font-size: 11px; color: var(--text-secondary); font-family: 'JetBrains Mono', monospace;
+  }
+  .nav-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--pure-cyan-d), var(--pure-cyan));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: var(--bg-base);
+  }
+
+  .app-body { display: flex; flex: 1; overflow: hidden; height: calc(100vh - 52px); }
+
+  .sidebar {
+    width: 240px; flex-shrink: 0; background: var(--bg-surface); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow-y: auto;
+  }
+  .sidebar-section { padding: 16px 12px 8px; }
+  .sidebar-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text-muted); padding: 0 8px 8px;
+  }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px;
+    font-size: 12.5px; color: var(--text-secondary); cursor: pointer; transition: all 0.12s; margin-bottom: 1px;
+  }
+  .sidebar-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .sidebar-item.active { background: rgba(255,107,53,0.12); color: var(--pure-orange); }
+  .sidebar-item .icon { width: 16px; text-align: center; flex-shrink: 0; font-size: 13px; }
+  .sidebar-item .count {
+    margin-left: auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 1px 7px; font-size: 10px; font-family: 'JetBrains Mono', monospace; color: var(--text-muted);
+  }
+  .sidebar-divider { height: 1px; background: var(--border); margin: 8px 12px; }
+
+  .main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+
+  .subheader {
+    background: var(--bg-panel); border-bottom: 1px solid var(--border); padding: 14px 24px;
+    display: flex; align-items: center; gap: 16px; flex-shrink: 0;
+  }
+  .subheader-title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+  .subheader-sub   { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .subheader-actions { margin-left: auto; display: flex; gap: 8px; }
+  .btn {
+    display: flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 6px;
+    font-size: 12px; font-weight: 500; cursor: pointer; border: none; transition: all 0.15s; font-family: 'Inter', sans-serif;
+  }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); }
+  .btn-ghost:hover { border-color: var(--border-lit); color: var(--text-primary); background: var(--bg-hover); }
+  .btn-primary { background: var(--pure-orange); color: white; }
+  .btn-primary:hover { background: #FF824A; }
+  .btn-cyan { background: rgba(0,212,255,0.12); border: 1px solid rgba(0,212,255,0.3); color: var(--pure-cyan); }
+  .btn-cyan:hover { background: rgba(0,212,255,0.2); }
+
+  .stat-strip { display: flex; gap: 1px; background: var(--border); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .stat-card { flex: 1; background: var(--bg-panel); padding: 14px 20px; display: flex; flex-direction: column; gap: 4px; }
+  .stat-val { font-size: 22px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .stat-label { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+  .stat-delta { font-size: 10px; color: var(--green); }
+  .stat-delta.warn { color: var(--amber); }
+  .stat-delta.bad  { color: var(--red); }
+  .c-orange { color: var(--pure-orange); }
+  .c-cyan   { color: var(--pure-cyan); }
+  .c-green  { color: var(--green); }
+  .c-amber  { color: var(--amber); }
+  .c-purple { color: var(--purple); }
+
+  .content { padding: 20px 24px; flex: 1; }
+
+  .hierarchy-container { display: flex; gap: 16px; }
+  .tree-panel { width: 340px; flex-shrink: 0; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .panel-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; background: var(--bg-panel); }
+  .panel-header h3 { font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
+  .panel-header .ml { margin-left: auto; }
+  .search-bar { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  .search-bar input {
+    width: 100%; background: var(--bg-card); border: 1px solid var(--border); border-radius: 5px;
+    padding: 6px 10px; font-size: 12px; color: var(--text-primary); font-family: 'Inter', sans-serif; outline: none;
+  }
+  .search-bar input:focus { border-color: var(--border-lit); }
+  .search-bar input::placeholder { color: var(--text-muted); }
+  .tree-body { overflow-y: auto; max-height: 600px; }
+  .tree-node {
+    display: flex; align-items: center; gap: 6px; padding: 7px 12px; cursor: pointer;
+    transition: background 0.1s; border-left: 2px solid transparent; position: relative;
+  }
+  .tree-node:hover { background: var(--bg-hover); }
+  .tree-node.selected { background: var(--bg-card); border-left-color: var(--pure-orange); }
+  .tree-toggle { width: 14px; height: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--text-muted); cursor: pointer; }
+  .tree-icon { font-size: 13px; flex-shrink: 0; }
+  .tree-label { font-size: 12px; color: var(--text-secondary); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tree-node.selected .tree-label { color: var(--text-primary); }
+  .tree-tier-badge { font-size: 9px; font-weight: 600; padding: 1px 5px; border-radius: 3px; letter-spacing: 0.04em; flex-shrink: 0; }
+  .tier-1 { background: rgba(255,107,53,0.15); color: var(--tier1); }
+  .tier-2 { background: rgba(0,212,255,0.12); color: var(--tier2); }
+  .tier-3 { background: rgba(34,197,94,0.12); color: var(--tier3); }
+  .tier-4 { background: rgba(139,92,246,0.12); color: var(--tier4); }
+  .tier-5 { background: rgba(245,158,11,0.12); color: var(--tier5); }
+
+  .depth-0 { padding-left: 12px; } .depth-1 { padding-left: 28px; } .depth-2 { padding-left: 44px; }
+  .depth-3 { padding-left: 60px; } .depth-4 { padding-left: 76px; }
+
+  .detail-panel { flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+  .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); flex-wrap: wrap; }
+  .breadcrumb span { cursor: pointer; }
+  .breadcrumb span:hover { color: var(--text-secondary); }
+  .breadcrumb .sep { color: var(--border-lit); cursor: default; }
+  .breadcrumb .current { color: var(--text-primary); font-weight: 500; cursor: default; }
+
+  .asset-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .asset-card-header { background: var(--bg-panel); padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 16px; }
+  .asset-type-icon { width: 44px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .type-array   { background: linear-gradient(135deg, rgba(255,107,53,0.2), rgba(255,107,53,0.05)); border: 1px solid rgba(255,107,53,0.3); }
+  .type-cluster { background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(0,212,255,0.03)); border: 1px solid rgba(0,212,255,0.25); }
+  .type-shelf   { background: linear-gradient(135deg, rgba(139,92,246,0.15), rgba(139,92,246,0.03)); border: 1px solid rgba(139,92,246,0.25); }
+  .type-blade   { background: linear-gradient(135deg, rgba(34,197,94,0.12), rgba(34,197,94,0.03)); border: 1px solid rgba(34,197,94,0.25); }
+  .type-drive   { background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(245,158,11,0.03)); border: 1px solid rgba(245,158,11,0.2); }
+  .asset-header-info { flex: 1; min-width: 0; }
+  .asset-name { font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+  .asset-id   { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; margin-bottom: 8px; }
+  .asset-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 600; letter-spacing: 0.04em; }
+  .tag-active    { background: rgba(34,197,94,0.12); color: var(--green); border: 1px solid rgba(34,197,94,0.3); }
+  .tag-warning   { background: rgba(245,158,11,0.12); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+  .tag-critical  { background: rgba(239,68,68,0.12); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+  .tag-neutral   { background: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border); }
+  .asset-header-meta { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+  .meta-chip { display: flex; align-items: center; gap: 6px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 5px; padding: 5px 10px; font-size: 11px; white-space: nowrap; }
+  .meta-chip .mkey { color: var(--text-muted); }
+  .meta-chip .mval { color: var(--text-primary); font-weight: 500; font-family: 'JetBrains Mono', monospace; }
+
+  .attr-grid { padding: 16px 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border-top: 1px solid var(--border); }
+  .attr-item { background: var(--bg-surface); padding: 12px 16px; }
+  .attr-key   { font-size: 10px; color: var(--text-muted); font-weight: 500; letter-spacing: 0.05em; margin-bottom: 5px; text-transform: uppercase; }
+  .attr-val   { font-size: 12.5px; color: var(--text-primary); font-weight: 500; }
+  .attr-val.mono { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; }
+
+  .children-table { width: 100%; border-collapse: collapse; }
+  .children-table th {
+    background: var(--bg-panel); padding: 8px 14px; text-align: left; font-size: 10px; font-weight: 600;
+    color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  .children-table td { padding: 9px 14px; font-size: 12px; color: var(--text-secondary); border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .children-table tr:last-child td { border-bottom: none; }
+  .children-table tr:hover td { background: var(--bg-hover); color: var(--text-primary); }
+  .children-table td.primary { color: var(--text-primary); font-weight: 500; cursor: pointer; }
+  .children-table td.primary:hover { color: var(--pure-cyan); }
+  .children-table td.mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+
+  .sparkline-row { padding: 14px 20px; border-top: 1px solid var(--border); }
+  .sparkline-title { font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 10px; }
+  .spark-bars { display: flex; align-items: flex-end; gap: 3px; height: 40px; }
+  .spark-bar { flex: 1; border-radius: 2px 2px 0 0; transition: opacity 0.1s; }
+  .spark-bar:hover { opacity: 0.8; }
+
+  .lineage-panel { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .lineage-flow { padding: 20px; display: flex; align-items: center; gap: 0; overflow-x: auto; }
+  .lineage-node { display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; }
+  .lineage-box {
+    border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; text-align: center;
+    background: var(--bg-card); cursor: pointer; transition: all 0.15s; min-width: 110px;
+  }
+  .lineage-box:hover { border-color: var(--border-lit); background: var(--bg-hover); }
+  .lineage-box.current { border-color: var(--pure-orange); background: rgba(255,107,53,0.08); }
+  .lineage-box-icon { font-size: 18px; margin-bottom: 4px; }
+  .lineage-box-name { font-size: 11px; font-weight: 600; color: var(--text-primary); }
+  .lineage-box-type { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+  .lineage-arrow { width: 32px; display: flex; align-items: center; justify-content: center; color: var(--border-lit); font-size: 16px; flex-shrink: 0; }
+
+  .alerts-row { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  .alerts-mini { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; flex: 1; min-width: 260px; }
+  .alert-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  .alert-item:last-child { border-bottom: none; }
+  .alert-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .alert-dot.crit { background: var(--red); box-shadow: 0 0 6px var(--red); }
+  .alert-dot.warn { background: var(--amber); }
+  .alert-dot.info { background: var(--pure-cyan); }
+  .alert-msg  { font-size: 12px; color: var(--text-secondary); flex: 1; }
+  .alert-time { font-size: 10px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; white-space:nowrap; }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-lit); border-radius: 3px; }
+
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .s-active   { background: var(--green); }
+  .s-warn     { background: var(--amber); }
+  .s-error    { background: var(--red); }
+  .s-retired  { background: var(--text-muted); }
+
+  .cap-bar { width: 80px; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .cap-fill { height: 100%; border-radius: 3px; }
+  .cap-low  { background: var(--green); }
+  .cap-mid  { background: var(--amber); }
+  .cap-high { background: var(--red); }
+
+  .chip-row { display: flex; gap: 6px; flex-wrap: wrap; padding: 12px 20px; border-top: 1px solid var(--border); }
+  .chip { padding: 3px 10px; border-radius: 20px; font-size: 10.5px; font-weight: 500; border: 1px solid var(--border); color: var(--text-secondary); background: var(--bg-card); }
+
+  .gov-row { display: flex; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border); align-items: center; flex-wrap: wrap; }
+  .gov-label { font-size: 10px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; width: 80px; flex-shrink: 0; }
+  .gov-val   { font-size: 11.5px; color: var(--text-secondary); }
+  .gov-pill  { padding: 2px 8px; border-radius: 3px; font-size: 10px; font-weight: 600; }
+  .gov-ok    { background: rgba(34,197,94,0.1); color: var(--green); }
+  .gov-pend  { background: rgba(245,158,11,0.1); color: var(--amber); }
+  .gov-fail  { background: rgba(239,68,68,0.1); color: var(--red); }
+
+  .flex-row { display: flex; align-items: center; gap: 8px; }
+  .section-gap { margin-top: 12px; }
+
+  /* new: modal, toast, forms, tables reused across tabs */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(5,7,12,0.72); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+  .modal-box { background: var(--bg-surface); border: 1px solid var(--border-lit); border-radius: 10px; width: 580px; max-width: 92vw; max-height: 84vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+  .modal-header { padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; background: var(--bg-panel); position: sticky; top: 0; }
+  .modal-header h3 { font-size: 13.5px; font-weight: 600; }
+  .modal-close { margin-left: auto; cursor: pointer; color: var(--text-secondary); font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 4px; }
+  .modal-close:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .modal-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .modal-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+  .conflict-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; background: var(--bg-card); }
+  .conflict-field { font-size: 11px; color: var(--pure-orange); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; font-weight: 600; }
+  .conflict-asset { font-size: 10.5px; color: var(--text-muted); margin-bottom: 10px; }
+  .conflict-option { display: flex; align-items: flex-start; gap: 8px; padding: 8px; border-radius: 6px; cursor: pointer; border: 1px solid var(--border); margin-bottom: 6px; }
+  .conflict-option:hover { background: var(--bg-hover); }
+  .conflict-option.picked { border-color: var(--pure-orange); background: rgba(255,107,53,0.08); }
+  .conflict-option .radio { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--border-lit); flex-shrink: 0; margin-top: 1px; }
+  .conflict-option.picked .radio { border-color: var(--pure-orange); background: radial-gradient(var(--pure-orange) 0 40%, transparent 42%); }
+  .conflict-option .src { font-size: 9.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .conflict-option .val { font-size: 12px; color: var(--text-primary); margin-top: 2px; }
+  .conflict-resolved-tag { font-size: 10px; color: var(--green); font-weight: 600; }
+  .form-row { display: flex; flex-direction: column; gap: 6px; }
+  .form-row label { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+  .form-row input, .form-row select { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; color: var(--text-primary); font-size: 12.5px; font-family: 'Inter', sans-serif; outline: none; }
+  .form-row input:focus, .form-row select:focus { border-color: var(--border-lit); }
+  .toast { position: fixed; bottom: 20px; right: 20px; background: var(--bg-card); border: 1px solid var(--border-lit); border-radius: 8px; padding: 10px 16px; font-size: 12.5px; color: var(--text-primary); box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 1200; animation: toastIn .2s ease; max-width: 340px; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .qf-active { outline: 1px solid var(--pure-orange); background: rgba(255,107,53,0.1) !important; color: var(--pure-orange) !important; }
+  .placeholder-panel { padding: 60px 20px; text-align: center; color: var(--text-secondary); font-size: 13px; }
+  .dq-bar-row { display: flex; align-items: center; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--border); }
+  .dq-bar-row:last-child { border-bottom: none; }
+  .dq-bar-name { width: 200px; flex-shrink: 0; font-size: 12px; color: var(--text-primary); }
+  .dq-bar-track { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .dq-bar-fill { height: 100%; border-radius: 4px; }
+  .dq-bar-val { width: 40px; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="nav-logo">
+    <div class="logo-mark">PS</div>
+    <div>
+      <div class="logo-text">Pure Storage</div>
+      <div class="logo-sub">Asset MDM Console</div>
+    </div>
+  </div>
+  <div class="nav-tabs" id="navTabs">
+    <div class="nav-tab" data-tab="hierarchy">Asset Hierarchy</div>
+    <div class="nav-tab" data-tab="golden">Golden Records</div>
+    <div class="nav-tab" data-tab="governance">Governance</div>
+    <div class="nav-tab" data-tab="financial">Financial View</div>
+    <div class="nav-tab" data-tab="dq">Data Quality</div>
+    <div class="nav-tab" data-tab="lineage">Lineage</div>
+    <div class="nav-tab" data-tab="audit">Audit Log</div>
+  </div>
+  <div class="nav-right">
+    <div class="nav-badge">ENV: PROD-US-W2</div>
+    <div class="nav-badge" style="color:var(--green);" id="mdmLiveBadge">● MDM LIVE</div>
+    <div class="nav-avatar">AD</div>
+  </div>
+</nav>
+
+<div class="app-body">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Asset Domains</div>
+      <div class="sidebar-item active" data-domain="storage">
+        <span class="icon">🗄️</span> Storage Arrays
+        <span class="count" id="domainStorageCount">0</span>
+      </div>
+      <div class="sidebar-item" data-domain="network">
+        <span class="icon">🔀</span> Network Fabric
+        <span class="count" id="domainNetworkCount">0</span>
+      </div>
+      <div class="sidebar-item" data-domain="hosts">
+        <span class="icon">🖥️</span> Host Connectors
+        <span class="count" id="domainHostsCount">0</span>
+      </div>
+      <div class="sidebar-item" data-domain="cloud">
+        <span class="icon">☁️</span> Cloud Volumes
+        <span class="count" id="domainCloudCount">0</span>
+      </div>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Hierarchy Tiers</div>
+      <div class="sidebar-item" data-tier-filter="ORG">
+        <span style="width:8px;height:8px;border-radius:50%;background:var(--tier1);flex-shrink:0"></span>
+        Organization <span class="count" id="tierCountORG">0</span>
+      </div>
+      <div class="sidebar-item" data-tier-filter="DC">
+        <span style="width:8px;height:8px;border-radius:50%;background:var(--tier2);flex-shrink:0"></span>
+        Data Center <span class="count" id="tierCountDC">0</span>
+      </div>
+      <div class="sidebar-item" data-tier-filter="CLUSTER">
+        <span style="width:8px;height:8px;border-radius:50%;background:var(--tier3);flex-shrink:0"></span>
+        Array Cluster <span class="count" id="tierCountCLUSTER">0</span>
+      </div>
+      <div class="sidebar-item" data-tier-filter="ARRAY">
+        <span style="width:8px;height:8px;border-radius:50%;background:var(--tier4);flex-shrink:0"></span>
+        Primary Asset <span class="count" id="tierCountARRAY">0</span>
+      </div>
+      <div class="sidebar-item" data-tier-filter="COMPONENT">
+        <span style="width:8px;height:8px;border-radius:50%;background:var(--tier5);flex-shrink:0"></span>
+        Component / Sub-Asset <span class="count" id="tierCountCOMPONENT">0</span>
+      </div>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Quick Filters</div>
+      <div class="sidebar-item" data-quick-filter="warranty">
+        <span class="icon" style="color:var(--amber)">⚠</span> Expiring Warranty
+        <span class="count" style="color:var(--amber)" id="qfWarrantyCount">0</span>
+      </div>
+      <div class="sidebar-item" data-quick-filter="duplicate">
+        <span class="icon" style="color:var(--red)">⧉</span> Duplicate / Conflicts
+        <span class="count" style="color:var(--red)" id="qfDuplicateCount">0</span>
+      </div>
+      <div class="sidebar-item" data-quick-filter="certified">
+        <span class="icon" style="color:var(--green)">✓</span> Recently Certified
+        <span class="count" style="color:var(--green)" id="qfCertifiedCount">0</span>
+      </div>
+      <div class="sidebar-item" data-domain="pending">
+        <span class="icon">📦</span> Pending Deployment
+        <span class="count">5</span>
+      </div>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Source Systems</div>
+      <div class="sidebar-item"><span class="icon">🔗</span> Pure1 Cloud <span class="count" style="color:var(--green)" id="srcPure1">●</span></div>
+      <div class="sidebar-item"><span class="icon">🔗</span> ServiceNow CMDB <span class="count" style="color:var(--green)" id="srcCmdb">●</span></div>
+      <div class="sidebar-item"><span class="icon">🔗</span> SAP AM Module <span class="count" style="color:var(--amber)" id="srcSap">●</span></div>
+      <div class="sidebar-item"><span class="icon">🔗</span> Jira Assets <span class="count" style="color:var(--green)" id="srcJira">●</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="subheader">
+      <div>
+        <div class="subheader-title" id="subheaderTitle">Storage Asset Hierarchy — Golden Record View</div>
+        <div class="subheader-sub" id="subheaderSub">Master Data Management</div>
+      </div>
+      <div class="subheader-actions">
+        <button class="btn btn-ghost" id="btnSync">⟳ Sync Sources</button>
+        <button class="btn btn-ghost" id="btnExport">⬇ Export Selected</button>
+        <button class="btn btn-cyan" id="btnMatchMerge">⚑ Match &amp; Merge</button>
+        <button class="btn btn-primary" id="btnAddAsset">＋ Add Asset</button>
+      </div>
+    </div>
+
+    <div class="stat-strip" id="statStrip"></div>
+
+    <div class="content" id="content"></div>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+/* ============================== DATA ============================== */
+
+const DOMAINS = { storage: {
+  id:'org', tier:'ORG', name:'Pure Storage — Enterprise', icon:'🏢',
+  children:[
+    { id:'dc-nam', tier:'DC', name:'DC-NAM-01 · Santa Clara', icon:'🏭',
+      children:[
+        { id:'clu-fa-prod', tier:'CLUSTER', name:'CLU-FA-PROD-001', icon:'⚡',
+          children:[
+            { id:'arr-prod01', tier:'ARRAY', name:'FA-//PSTG-PROD-01', icon:'🗄️', status:'active',
+              serial:'PSA-FA-2026-00142', model:'FlashArray //X90 R3',
+              meta:{ goldenRecord:'certified', sources:['Pure1 Cloud','ServiceNow CMDB','SAP AM Module'], lastUpdated:'2026-07-01 09:41' },
+              tags:[ {label:'ACTIVE',type:'active'}, {label:'FLASHARRAY //X',type:'neutral'}, {label:'TIER-1 STORAGE',type:'neutral'}, {label:'PROD',type:'neutral'}, {label:'WARRANTY 87d',type:'warning'}, {label:'EVERGREEN',type:'neutral'} ],
+              attrs:[
+                {key:'Purity Version', val:'6.5.4.100', mono:true},
+                {key:'Raw Capacity', val:'940 TB'},
+                {key:'Usable Capacity', val:'730 TB'},
+                {key:'Used', val:'578 TB (79.2%)', color:'amber'},
+                {key:'Data Reduction', val:'5.1:1', color:'green'},
+                {key:'IOPS (Avg 7d)', val:'284,712 / s', mono:true},
+                {key:'Latency (Read)', val:'178 µs', mono:true},
+                {key:'Latency (Write)', val:'89 µs', mono:true},
+                {key:'Purchase Date', val:'2023-03-15', mono:true},
+                {key:'Warranty Expires', val:'2026-09-26 ⚠', mono:true, color:'amber'},
+                {key:'Support Contract', val:'Evergreen//Forever'},
+                {key:'Rack / Unit', val:'ROW-C · RK-07 · U18', mono:true},
+                {key:'Owner Team', val:'Infra Core · Prod Storage'},
+                {key:'CMDB CI ID', val:'CI-0018847', mono:true},
+                {key:'SAP Asset No.', val:'FAI-2023-00083', mono:true},
+                {key:'Cost Center', val:'CC-INFRA-7740', mono:true}
+              ],
+              chips:['NVMe-oF','iSCSI','Fibre Channel 32G','ActiveCluster','SafeMode','Kubernetes CSI'],
+              sparkline:[55,58,60,62,64,67,70,72,74,76,77,79],
+              governance:{dqScore:96, cmdbSync:'ok', sapDelta:'pending', certifiedDate:'2026-06-28', steward:'A. De', mergeStatus:'pending', confidence:0.9},
+              alerts:[
+                {level:'warn', msg:'CH0.BAY2 — NVMe drive wear level > 90%. Schedule replacement.', time:'2h ago'},
+                {level:'warn', msg:'Warranty expiry in 87 days — initiate Evergreen renewal workflow.', time:'1d ago'},
+                {level:'info', msg:'Capacity trending: projected to hit 85% in 23 days at current growth rate.', time:'4h ago'},
+                {level:'info', msg:'SAP asset record delta detected — pending steward approval for merge.', time:'6h ago'}
+              ],
+              sourceSync:[
+                {system:'Pure1 Cloud', status:'ok', time:'4m ago'},
+                {system:'ServiceNow CMDB', status:'ok', time:'12m ago'},
+                {system:'SAP AM Module', status:'warn', time:'Delta conflict'},
+                {system:'Jira Assets', status:'ok', time:'8m ago'}
+              ],
+              warrantyDays:87, rawCapacityTB:940,
+              financial:{ acquisitionCostUSD:612000, currentBookValueUSD:337000, depreciationMethod:'Straight-Line', usefulLifeYears:5, annualSupportCostUSD:78000, supportRenewalDate:'2026-09-26', costCenter:'CC-INFRA-7740' },
+              children:[
+                { id:'prod01-sh0', tier:'SHELF', name:'SH0 · Controller Shelf', icon:'📦', status:'active', serial:'PSSH-2023-SH0-001', model:'PS-SH-4U',
+                  attrs:[{key:'Model',val:'PS-SH-4U'},{key:'Firmware',val:'7.4.1',mono:true},{key:'Warranty',val:'87d',color:'amber'},{key:'Source System',val:'Pure1 Cloud'},{key:'Parent Array',val:'FA-//PSTG-PROD-01'}],
+                  governance:{dqScore:94,steward:'A. De'}, warrantyDays:87 },
+                { id:'prod01-sh1', tier:'SHELF', name:'SH1 · Expansion Shelf', icon:'📦', status:'active', serial:'PSSH-2023-SH1-001', model:'PS-SH-EXP-4U',
+                  attrs:[{key:'Model',val:'PS-SH-EXP-4U'},{key:'Firmware',val:'7.4.1',mono:true},{key:'Warranty',val:'1.4y',color:'green'},{key:'Source System',val:'Pure1 Cloud'},{key:'Parent Array',val:'FA-//PSTG-PROD-01'}],
+                  governance:{dqScore:95,steward:'A. De'}, warrantyDays:512 },
+                { id:'prod01-ct0', tier:'CTRL', name:'CT0 · Controller A', icon:'🎛️', status:'active', serial:'PSCT-2023-CT0-001', model:'FA-CTRL-X90',
+                  attrs:[{key:'Model',val:'FA-CTRL-X90'},{key:'Purity Version',val:'6.5.4.100',mono:true},{key:'Warranty',val:'87d',color:'amber'},{key:'Source System',val:'Pure1 Cloud'},{key:'Parent Array',val:'FA-//PSTG-PROD-01'}],
+                  governance:{dqScore:96,steward:'A. De'}, warrantyDays:87 },
+                { id:'prod01-ct1', tier:'CTRL', name:'CT1 · Controller B', icon:'🎛️', status:'active', serial:'PSCT-2023-CT1-001', model:'FA-CTRL-X90',
+                  attrs:[{key:'Model',val:'FA-CTRL-X90'},{key:'Purity Version',val:'6.5.4.100',mono:true},{key:'Warranty',val:'87d',color:'amber'},{key:'Source System',val:'Pure1 Cloud'},{key:'Parent Array',val:'FA-//PSTG-PROD-01'}],
+                  governance:{dqScore:96,steward:'A. De'}, warrantyDays:87 },
+                { id:'prod01-bay0', tier:'DRIVE', name:'CH0.BAY0 · NVMe Drive', icon:'💾', status:'active', serial:'PSDV-NV-BAY0-001', model:'DirectFlash 30TB',
+                  attrs:[{key:'Model',val:'DirectFlash 30TB'},{key:'Capacity',val:'30 TB'},{key:'Utilization',val:'72%'},{key:'Firmware',val:'2.4.1',mono:true},{key:'Warranty',val:'1.4y',color:'green'},{key:'Source System',val:'Pure1 Cloud'},{key:'Parent Array',val:'FA-//PSTG-PROD-01'}],
+                  governance:{dqScore:93,steward:'A. De'}, warrantyDays:512 },
+                { id:'prod01-bay2', tier:'DRIVE', name:'CH0.BAY2 · NVMe Drive', icon:'💾', status:'warning', serial:'PSDV-NV-BAY2-001', model:'DirectFlash 30TB',
+                  attrs:[{key:'Model',val:'DirectFlash 30TB'},{key:'Capacity',val:'30 TB'},{key:'Utilization',val:'94%',color:'amber'},{key:'Firmware',val:'2.4.0',mono:true},{key:'Warranty',val:'87d',color:'amber'},{key:'Source System',val:'Pure1 Cloud'},{key:'Parent Array',val:'FA-//PSTG-PROD-01'}],
+                  governance:{dqScore:78,steward:'A. De'},
+                  alerts:[{level:'warn', msg:'Wear level exceeds 90% — schedule replacement.', time:'2h ago'}],
+                  warrantyDays:87 },
+                { id:'prod01-nvram0', tier:'NVRAM', name:'NVRAM.0 · NVRAM Module', icon:'⚙️', status:'active', serial:'PSNV-2023-MOD-001', model:'FA-NVRAM-X90-0',
+                  attrs:[{key:'Model',val:'FA-NVRAM-X90-0'},{key:'Capacity',val:'1 TB'},{key:'Firmware',val:'6.5.4',mono:true},{key:'Warranty',val:'1.4y',color:'green'},{key:'Source System',val:'Pure1 Cloud'},{key:'Parent Array',val:'FA-//PSTG-PROD-01'}],
+                  governance:{dqScore:95,steward:'A. De'}, warrantyDays:512 }
+              ]
+            },
+            { id:'arr-prod02', tier:'ARRAY', name:'FA-//PSTG-PROD-02', icon:'🗄️', status:'active',
+              serial:'PSA-FA-2026-00201', model:'FlashArray //X70 R2',
+              meta:{ goldenRecord:'certified', sources:['Pure1 Cloud','ServiceNow CMDB'], lastUpdated:'2026-06-30 22:10' },
+              tags:[ {label:'ACTIVE',type:'active'}, {label:'FLASHARRAY //X',type:'neutral'}, {label:'PROD',type:'neutral'}, {label:'EVERGREEN',type:'neutral'} ],
+              attrs:[
+                {key:'Purity Version', val:'6.5.2.80', mono:true},
+                {key:'Raw Capacity', val:'470 TB'},
+                {key:'Usable Capacity', val:'365 TB'},
+                {key:'Used', val:'190 TB (52.1%)', color:'green'},
+                {key:'Purchase Date', val:'2024-11-02', mono:true},
+                {key:'Warranty Expires', val:'2027-11-02', mono:true, color:'green'},
+                {key:'Data Center', val:'DC-NAM-01 · Santa Clara'},
+                {key:'Owner Team', val:'Infra Core · Prod Storage'}
+              ],
+              chips:['NVMe-oF','Fibre Channel 32G'],
+              sparkline:[30,32,34,35,38,40,42,44,46,48,50,52],
+              governance:{dqScore:92, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-15', steward:'A. De', mergeStatus:'clean', confidence:0.97},
+              alerts:[],
+              sourceSync:[ {system:'Pure1 Cloud', status:'ok', time:'6m ago'}, {system:'ServiceNow CMDB', status:'ok', time:'9m ago'} ],
+              warrantyDays:512, rawCapacityTB:470,
+              financial:{ acquisitionCostUSD:340000, currentBookValueUSD:255000, depreciationMethod:'Straight-Line', usefulLifeYears:5, annualSupportCostUSD:45000, supportRenewalDate:'2027-11-02', costCenter:'CC-INFRA-7740' },
+              children:[
+                { id:'prod02-sh0', tier:'SHELF', name:'SH0 · Controller Shelf', icon:'📦', status:'active', serial:'PSSH-2024-SH0-201', model:'PS-SH-4U',
+                  attrs:[{key:'Model',val:'PS-SH-4U'},{key:'Firmware',val:'7.4.1',mono:true},{key:'Warranty',val:'1.3y',color:'green'},{key:'Source System',val:'Pure1 Cloud'},{key:'Parent Array',val:'FA-//PSTG-PROD-02'}],
+                  governance:{dqScore:92,steward:'A. De'}, warrantyDays:475 },
+                { id:'prod02-ct0', tier:'CTRL', name:'CT0 · Controller A', icon:'🎛️', status:'active', serial:'PSCT-2024-CT0-201', model:'FA-CTRL-X70',
+                  attrs:[{key:'Model',val:'FA-CTRL-X70'},{key:'Purity Version',val:'6.5.2.80',mono:true},{key:'Warranty',val:'1.3y',color:'green'},{key:'Source System',val:'Pure1 Cloud'},{key:'Parent Array',val:'FA-//PSTG-PROD-02'}],
+                  governance:{dqScore:93,steward:'A. De'}, warrantyDays:475 }
+              ]
+            }
+          ]
+        },
+        { id:'clu-fb-nonprod', tier:'CLUSTER', name:'CLU-FB-NONPROD-002', icon:'⚡',
+          children:[
+            { id:'arr-dev01', tier:'ARRAY', name:'FB-//PSTG-DEV-01', icon:'🗄️', status:'active',
+              serial:'PSA-FB-2026-00204', model:'FlashBlade//S200',
+              meta:{ goldenRecord:'certified', sources:['Pure1 Cloud','Jira Assets'], lastUpdated:'2026-06-29 10:00' },
+              tags:[ {label:'ACTIVE',type:'active'}, {label:'FLASHBLADE//S',type:'neutral'}, {label:'DEV',type:'neutral'} ],
+              attrs:[
+                {key:'Purity//FB Version', val:'4.3.1', mono:true},
+                {key:'Raw Capacity', val:'96 TB'},
+                {key:'Usable Capacity', val:'75 TB'},
+                {key:'Data Center', val:'DC-NAM-01 · Santa Clara'},
+                {key:'Owner Team', val:'Platform Engineering'}
+              ],
+              chips:['NFS','S3'],
+              governance:{dqScore:90, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-10', steward:'R. Patel', mergeStatus:'clean', confidence:0.96},
+              alerts:[],
+              sourceSync:[ {system:'Pure1 Cloud', status:'ok', time:'11m ago'}, {system:'Jira Assets', status:'ok', time:'20m ago'} ],
+              warrantyDays:640, rawCapacityTB:150,
+              financial:{ acquisitionCostUSD:180000, currentBookValueUSD:120000, depreciationMethod:'Straight-Line', usefulLifeYears:4, annualSupportCostUSD:22000, supportRenewalDate:'2028-01-15', costCenter:'CC-PLAT-5510' },
+              children:[]
+            },
+            { id:'arr-qa01', tier:'ARRAY', name:'FB-//PSTG-QA-01 (unverified)', icon:'🗄️', status:'pending',
+              serial:'PSA-FB-2026-00291', model:'FlashBlade//S200',
+              meta:{ goldenRecord:'pending', sources:['Jira Assets'], lastUpdated:'2026-06-29 08:30' },
+              tags:[ {label:'PENDING REVIEW',type:'warning'}, {label:'FLASHBLADE//S',type:'neutral'}, {label:'QA',type:'neutral'} ],
+              attrs:[
+                {key:'Raw Capacity', val:'96 TB'},
+                {key:'Data Center', val:'DC-NAM-01 · Santa Clara (unconfirmed)'},
+                {key:'Note', val:'88% match to FB-//PSTG-DEV-01 — awaiting steward confirmation'}
+              ],
+              governance:{dqScore:58, cmdbSync:'pending', sapDelta:'pending', certifiedDate:null, steward:'R. Patel', mergeStatus:'pending', confidence:0.58},
+              alerts:[{level:'warn', msg:'Ingested from Jira Assets with no corroborating source — possible duplicate of FB-//PSTG-DEV-01.', time:'2d ago'}],
+              sourceSync:[ {system:'Jira Assets', status:'warn', time:'2d ago'} ],
+              warrantyDays:640, rawCapacityTB:120,
+              financial:{ acquisitionCostUSD:150000, currentBookValueUSD:130000, depreciationMethod:'Straight-Line', usefulLifeYears:4, annualSupportCostUSD:20000, supportRenewalDate:'2028-01-15', costCenter:'CC-PLAT-5510' },
+              children:[]
+            }
+          ]
+        }
+      ]
+    },
+    { id:'dc-emea', tier:'DC', name:'DC-EMEA-01 · Amsterdam', icon:'🏭',
+      children:[
+        { id:'clu-fa-ams', tier:'CLUSTER', name:'CLU-FA-AMS-001', icon:'⚡',
+          children:[
+            { id:'arr-ams01', tier:'ARRAY', name:'FA-//PSTG-AMS-01', icon:'🗄️', status:'active',
+              serial:'PSA-FA-2026-00310', model:'FlashArray //X50 R3',
+              meta:{ goldenRecord:'certified', sources:['Pure1 Cloud','ServiceNow CMDB','SAP AM Module'], lastUpdated:'2026-06-28 07:55' },
+              tags:[ {label:'ACTIVE',type:'active'}, {label:'FLASHARRAY //X',type:'neutral'}, {label:'PROD',type:'neutral'}, {label:'EMEA',type:'neutral'} ],
+              attrs:[
+                {key:'Purity Version', val:'6.5.4.100', mono:true},
+                {key:'Raw Capacity', val:'380 TB'},
+                {key:'Usable Capacity', val:'300 TB'},
+                {key:'Used', val:'140 TB (46.7%)', color:'green'},
+                {key:'Data Center', val:'DC-EMEA-01 · Amsterdam'},
+                {key:'Owner Team', val:'Infra EMEA · Storage Ops'}
+              ],
+              chips:['FC','iSCSI'],
+              sparkline:[20,22,24,25,27,29,30,33,35,37,40,42],
+              governance:{dqScore:94, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-20', steward:'M. Janssen', mergeStatus:'clean', confidence:0.98},
+              alerts:[],
+              sourceSync:[ {system:'Pure1 Cloud', status:'ok', time:'5m ago'}, {system:'ServiceNow CMDB', status:'ok', time:'7m ago'}, {system:'SAP AM Module', status:'ok', time:'15m ago'} ],
+              warrantyDays:900, rawCapacityTB:380,
+              financial:{ acquisitionCostUSD:265000, currentBookValueUSD:230000, depreciationMethod:'Straight-Line', usefulLifeYears:5, annualSupportCostUSD:34000, supportRenewalDate:'2029-01-01', costCenter:'CC-EMEA-3301' },
+              children:[]
+            },
+            { id:'arr-ams02', tier:'ARRAY', name:'FA-//PSTG-AMS-02', icon:'🗄️', status:'critical',
+              serial:'PSA-FA-2026-00311', model:'FlashArray //X50 R3',
+              meta:{ goldenRecord:'certified', sources:['Pure1 Cloud','ServiceNow CMDB','SAP AM Module'], lastUpdated:'2026-07-01 06:20' },
+              tags:[ {label:'CONTROLLER FAILOVER',type:'critical'}, {label:'FLASHARRAY //X',type:'neutral'}, {label:'PROD',type:'neutral'}, {label:'EMEA',type:'neutral'} ],
+              attrs:[
+                {key:'Purity Version', val:'6.5.4.100', mono:true},
+                {key:'Raw Capacity', val:'300 TB'},
+                {key:'Usable Capacity', val:'230 TB'},
+                {key:'Used', val:'205 TB (89.1%)', color:'red'},
+                {key:'Data Center', val:'DC-EMEA-01 · Amsterdam'},
+                {key:'Owner Team', val:'Infra EMEA · Storage Ops'}
+              ],
+              chips:['FC'],
+              sparkline:[60,63,66,70,74,78,82,85,87,88,89,89],
+              governance:{dqScore:81, cmdbSync:'ok', sapDelta:'pending', certifiedDate:'2026-05-30', steward:'M. Janssen', mergeStatus:'pending', confidence:0.9},
+              alerts:[
+                {level:'crit', msg:'Controller B failover event at 06:12 UTC — running on single controller.', time:'3h ago'},
+                {level:'warn', msg:'Capacity at 89.1% — approaching critical threshold.', time:'5h ago'}
+              ],
+              sourceSync:[ {system:'Pure1 Cloud', status:'ok', time:'3m ago'}, {system:'ServiceNow CMDB', status:'ok', time:'10m ago'}, {system:'SAP AM Module', status:'warn', time:'Delta conflict'} ],
+              warrantyDays:300, rawCapacityTB:300,
+              financial:{ acquisitionCostUSD:265000, currentBookValueUSD:150000, depreciationMethod:'Straight-Line', usefulLifeYears:5, annualSupportCostUSD:34000, supportRenewalDate:'2026-09-15', costCenter:'CC-EMEA-3301' },
+              children:[]
+            }
+          ]
+        }
+      ]
+    },
+    { id:'dc-apac', tier:'DC', name:'DC-APAC-01 · Singapore', icon:'🏭', children:[] }
+  ]
+},
+
+network: {
+  id:'org-net', tier:'ORG', name:'Network Fabric — Enterprise', icon:'🏢',
+  children:[
+    { id:'dc-net-nam', tier:'DC', name:'DC-NAM-01 · Santa Clara', icon:'🏭',
+      children:[
+        { id:'fab-core', tier:'CLUSTER', name:'FAB-CORE-001', icon:'⚡',
+          children:[
+            { id:'sw-core-nam-01', tier:'ARRAY', name:'SW-CORE-NAM-01', icon:'🔀', status:'active',
+              serial:'PSN-SW-2024-0091', model:'Cisco MDS 9700 · 32G FC',
+              meta:{ goldenRecord:'certified', sources:['ServiceNow CMDB'], lastUpdated:'2026-06-30 12:00' },
+              tags:[ {label:'ACTIVE',type:'active'}, {label:'CORE FABRIC',type:'neutral'}, {label:'PROD',type:'neutral'} ],
+              attrs:[
+                {key:'Firmware', val:'9.3(2)', mono:true},
+                {key:'Port Count', val:'96'},
+                {key:'Ports Used', val:'71 (74%)'},
+                {key:'Zoning Config', val:'Active Zoneset: PROD-ZONE-A'},
+                {key:'Data Center', val:'DC-NAM-01 · Santa Clara'},
+                {key:'Owner Team', val:'Network Engineering'}
+              ],
+              governance:{dqScore:91, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-01', steward:'J. Kim', mergeStatus:'clean', confidence:0.95},
+              alerts:[], sourceSync:[ {system:'ServiceNow CMDB', status:'ok', time:'20m ago'} ],
+              warrantyDays:640, children:[]
+            },
+            { id:'sw-core-nam-02', tier:'ARRAY', name:'SW-CORE-NAM-02', icon:'🔀', status:'active',
+              serial:'PSN-SW-2024-0092', model:'Cisco MDS 9700 · 32G FC',
+              meta:{ goldenRecord:'certified', sources:['ServiceNow CMDB'], lastUpdated:'2026-06-30 12:00' },
+              tags:[ {label:'ACTIVE',type:'active'}, {label:'CORE FABRIC',type:'neutral'}, {label:'PROD',type:'neutral'} ],
+              attrs:[
+                {key:'Firmware', val:'9.3(2)', mono:true},
+                {key:'Port Count', val:'96'},
+                {key:'Ports Used', val:'68 (71%)'},
+                {key:'Data Center', val:'DC-NAM-01 · Santa Clara'},
+                {key:'Owner Team', val:'Network Engineering'}
+              ],
+              governance:{dqScore:90, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-01', steward:'J. Kim', mergeStatus:'clean', confidence:0.95},
+              alerts:[], sourceSync:[ {system:'ServiceNow CMDB', status:'ok', time:'22m ago'} ],
+              warrantyDays:640, children:[]
+            }
+          ]
+        }
+      ]
+    },
+    { id:'dc-net-emea', tier:'DC', name:'DC-EMEA-01 · Amsterdam', icon:'🏭',
+      children:[
+        { id:'fab-edge', tier:'CLUSTER', name:'FAB-EDGE-002', icon:'⚡',
+          children:[
+            { id:'sw-edge-ams-01', tier:'ARRAY', name:'SW-EDGE-AMS-01', icon:'🔀', status:'active',
+              serial:'PSN-SW-2024-0140', model:'Cisco MDS 9250i · 32G FC',
+              meta:{ goldenRecord:'certified', sources:['ServiceNow CMDB'], lastUpdated:'2026-06-25 09:00' },
+              tags:[ {label:'ACTIVE',type:'active'}, {label:'EDGE FABRIC',type:'neutral'}, {label:'EMEA',type:'neutral'} ],
+              attrs:[
+                {key:'Firmware', val:'8.4(2)', mono:true},
+                {key:'Port Count', val:'40'},
+                {key:'Ports Used', val:'22 (55%)'},
+                {key:'Data Center', val:'DC-EMEA-01 · Amsterdam'},
+                {key:'Owner Team', val:'Infra EMEA · Network'}
+              ],
+              governance:{dqScore:88, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-05-20', steward:'M. Janssen', mergeStatus:'clean', confidence:0.93},
+              alerts:[], sourceSync:[ {system:'ServiceNow CMDB', status:'ok', time:'1h ago'} ],
+              warrantyDays:420, children:[]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+},
+
+hosts: {
+  id:'org-host', tier:'ORG', name:'Host Connectors — Enterprise', icon:'🏢',
+  children:[
+    { id:'dc-host-nam', tier:'DC', name:'DC-NAM-01 · Santa Clara', icon:'🏭',
+      children:[
+        { id:'hostgrp-vmware', tier:'CLUSTER', name:'HOSTGRP-VMWARE-PROD', icon:'⚡',
+          children:[
+            { id:'esxi-host-042', tier:'ARRAY', name:'ESXi-HOST-042', icon:'🖥️', status:'active',
+              serial:'PSH-ESX-2024-042', model:'Dell PowerEdge R750 · ESXi 8.0',
+              meta:{ goldenRecord:'certified', sources:['ServiceNow CMDB','Jira Assets'], lastUpdated:'2026-06-29 15:00' },
+              tags:[ {label:'ACTIVE',type:'active'}, {label:'VMWARE CLUSTER',type:'neutral'}, {label:'PROD',type:'neutral'} ],
+              attrs:[
+                {key:'HBA WWN', val:'50:0a:09:81:00:1c:4f:02', mono:true},
+                {key:'OS', val:'VMware ESXi 8.0 U2'},
+                {key:'Multipath Policy', val:'Round Robin'},
+                {key:'Zoning', val:'Zoned to FAB-CORE-001'},
+                {key:'Owner Team', val:'Virtualization Platform'}
+              ],
+              governance:{dqScore:89, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-05', steward:'R. Patel', mergeStatus:'clean', confidence:0.94},
+              alerts:[], sourceSync:[ {system:'ServiceNow CMDB', status:'ok', time:'30m ago'} ],
+              warrantyDays:520, children:[]
+            },
+            { id:'esxi-host-043', tier:'ARRAY', name:'ESXi-HOST-043', icon:'🖥️', status:'active',
+              serial:'PSH-ESX-2024-043', model:'Dell PowerEdge R750 · ESXi 8.0',
+              meta:{ goldenRecord:'certified', sources:['ServiceNow CMDB'], lastUpdated:'2026-06-29 15:00' },
+              tags:[ {label:'ACTIVE',type:'active'}, {label:'VMWARE CLUSTER',type:'neutral'}, {label:'PROD',type:'neutral'} ],
+              attrs:[
+                {key:'HBA WWN', val:'50:0a:09:81:00:1c:4f:03', mono:true},
+                {key:'OS', val:'VMware ESXi 8.0 U2'},
+                {key:'Multipath Policy', val:'Round Robin'},
+                {key:'Owner Team', val:'Virtualization Platform'}
+              ],
+              governance:{dqScore:89, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-05', steward:'R. Patel', mergeStatus:'clean', confidence:0.94},
+              alerts:[], sourceSync:[ {system:'ServiceNow CMDB', status:'ok', time:'30m ago'} ],
+              warrantyDays:520, children:[]
+            }
+          ]
+        },
+        { id:'hostgrp-k8s', tier:'CLUSTER', name:'HOSTGRP-K8S-DEV', icon:'⚡',
+          children:[
+            { id:'k8s-node-07', tier:'ARRAY', name:'K8S-NODE-07', icon:'🖥️', status:'active',
+              serial:'PSH-K8S-2025-007', model:'Dell PowerEdge R660 · Ubuntu 22.04',
+              meta:{ goldenRecord:'certified', sources:['Jira Assets'], lastUpdated:'2026-06-27 10:00' },
+              tags:[ {label:'ACTIVE',type:'active'}, {label:'K8S CSI',type:'neutral'}, {label:'DEV',type:'neutral'} ],
+              attrs:[
+                {key:'OS', val:'Ubuntu 22.04 LTS'},
+                {key:'CSI Driver', val:'Pure Service Orchestrator 6.4'},
+                {key:'Owner Team', val:'Platform Engineering'}
+              ],
+              governance:{dqScore:85, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-01', steward:'R. Patel', mergeStatus:'clean', confidence:0.9},
+              alerts:[], sourceSync:[ {system:'Jira Assets', status:'ok', time:'2h ago'} ],
+              warrantyDays:900, children:[]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+},
+
+cloud: {
+  id:'org-cloud', tier:'ORG', name:'Cloud Volumes — Enterprise', icon:'🏢',
+  children:[
+    { id:'region-aws-usw2', tier:'DC', name:'AWS · us-west-2', icon:'☁️',
+      children:[
+        { id:'acct-prod-467', tier:'CLUSTER', name:'Account: prod-storage-467', icon:'⚡',
+          children:[
+            { id:'vol-0a1b2c', tier:'ARRAY', name:'vol-0a1b2c', icon:'☁️', status:'active',
+              serial:'vol-0a1b2c3d4e5f6789', model:'Cloud Block Store · 5TB',
+              meta:{ goldenRecord:'certified', sources:['Pure1 Cloud'], lastUpdated:'2026-06-28 18:00' },
+              tags:[ {label:'ACTIVE',type:'active'}, {label:'CBS',type:'neutral'}, {label:'PROD',type:'neutral'} ],
+              attrs:[
+                {key:'Provider', val:'AWS'},
+                {key:'Region', val:'us-west-2'},
+                {key:'Provisioned IOPS', val:'16,000'},
+                {key:'Encryption', val:'AES-256 (KMS)'},
+                {key:'Attached Instance', val:'i-0912faab3'}
+              ],
+              governance:{dqScore:93, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-10', steward:'A. De', mergeStatus:'clean', confidence:0.96},
+              alerts:[], sourceSync:[ {system:'Pure1 Cloud', status:'ok', time:'10m ago'} ],
+              warrantyDays:9999, children:[]
+            },
+            { id:'vol-0d4e5f', tier:'ARRAY', name:'vol-0d4e5f', icon:'☁️', status:'active',
+              serial:'vol-0d4e5f6789a0b1c2', model:'Cloud Block Store · 2TB',
+              meta:{ goldenRecord:'certified', sources:['Pure1 Cloud'], lastUpdated:'2026-06-28 18:00' },
+              tags:[ {label:'ACTIVE',type:'active'}, {label:'CBS',type:'neutral'}, {label:'PROD',type:'neutral'} ],
+              attrs:[
+                {key:'Provider', val:'AWS'},
+                {key:'Region', val:'us-west-2'},
+                {key:'Provisioned IOPS', val:'6,000'},
+                {key:'Encryption', val:'AES-256 (KMS)'}
+              ],
+              governance:{dqScore:92, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-10', steward:'A. De', mergeStatus:'clean', confidence:0.96},
+              alerts:[], sourceSync:[ {system:'Pure1 Cloud', status:'ok', time:'10m ago'} ],
+              warrantyDays:9999, children:[]
+            }
+          ]
+        }
+      ]
+    },
+    { id:'region-azure-eastus', tier:'DC', name:'Azure · eastus', icon:'☁️',
+      children:[
+        { id:'sub-prod-eu-12', tier:'CLUSTER', name:'Subscription: prod-eu-12', icon:'⚡',
+          children:[
+            { id:'cbs-disk-0091', tier:'ARRAY', name:'cbs-disk-0091', icon:'☁️', status:'pending',
+              serial:'cbs-disk-0091-eastus', model:'Cloud Block Store · 3TB',
+              meta:{ goldenRecord:'pending', sources:['Pure1 Cloud'], lastUpdated:'2026-06-30 07:00' },
+              tags:[ {label:'PENDING REVIEW',type:'warning'}, {label:'CBS',type:'neutral'} ],
+              attrs:[
+                {key:'Provider', val:'Azure'},
+                {key:'Region', val:'eastus'},
+                {key:'Note', val:'Newly ingested — tags and cost center not yet mapped'}
+              ],
+              governance:{dqScore:64, cmdbSync:'pending', sapDelta:'pending', certifiedDate:null, steward:'Unassigned', mergeStatus:'clean', confidence:0.8},
+              alerts:[{level:'info', msg:'New cloud volume ingested — awaiting tag/cost-center mapping.', time:'1d ago'}],
+              sourceSync:[ {system:'Pure1 Cloud', status:'ok', time:'3h ago'} ],
+              warrantyDays:9999, children:[]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+};
+let TREE = DOMAINS.storage;
+
+const CONFLICTS = [
+  { id:'c1', assetId:'arr-prod01', assetName:'FA-//PSTG-PROD-01', field:'Cost Center', resolved:false, picked:null,
+    sourceA:{system:'ServiceNow CMDB', value:'CC-INFRA-7740'}, sourceB:{system:'SAP AM Module', value:'CC-INFRA-7712'} },
+  { id:'c2', assetId:'arr-qa01', assetName:'FB-//PSTG-QA-01', field:'Identity Match', resolved:false, picked:null,
+    sourceA:{system:'Jira Assets', value:'New distinct asset — Serial PSA-FB-2026-00291'}, sourceB:{system:'Pure1 Cloud', value:'88% similarity to FB-//PSTG-DEV-01 (Serial PSA-FB-2026-00204) — likely duplicate'} },
+  { id:'c3', assetId:'arr-ams02', assetName:'FA-//PSTG-AMS-02', field:'Owner Team', resolved:false, picked:null,
+    sourceA:{system:'ServiceNow CMDB', value:'Infra EMEA · Storage Ops'}, sourceB:{system:'SAP AM Module', value:'EMEA-Datacenter-Ops'} }
+];
+
+let AUDIT_LOG = [
+  { time:'2026-06-30 14:02', msg:'Steward A. De certified golden record for FA-//PSTG-PROD-01 (DQ 96/100).' },
+  { time:'2026-06-29 08:30', msg:'New candidate record FB-//PSTG-QA-01 ingested from Jira Assets — flagged as possible duplicate (58% confidence).' },
+  { time:'2026-06-28 11:15', msg:'SAP AM Module delta detected on FA-//PSTG-AMS-02 (Owner Team) — queued for review.' },
+  { time:'2026-06-27 16:40', msg:'Automated match/merge run completed — 21 assets scanned, 3 conflicts opened, 0 auto-resolved (below confidence threshold).' }
+];
+
+/* ============================== STATE / INDEX ============================== */
+
+const TIER_BADGE = {
+  ORG:{cls:'tier-1', label:'ORG'}, DC:{cls:'tier-2', label:'DC'}, CLUSTER:{cls:'tier-3', label:'CLUSTER'},
+  ARRAY:{cls:'tier-4', label:'ARRAY'}, SHELF:{cls:'tier-5', label:'SHELF'}, CTRL:{cls:'tier-5', label:'CTRL'},
+  DRIVE:{cls:'tier-5', label:'DRIVE'}, NVRAM:{cls:'tier-5', label:'NVRAM'}
+};
+function tierBadge(tier){ return TIER_BADGE[tier] || {cls:'tier-5', label:tier}; }
+const TYPE_ICON_CLASS = { ARRAY:'type-array', SHELF:'type-shelf', CTRL:'type-blade', DRIVE:'type-drive', NVRAM:'type-drive' };
+const DOMAIN_LABELS = { storage:'Storage Arrays', network:'Network Fabric', hosts:'Host Connectors', cloud:'Cloud Volumes' };
+
+let INDEX = new Map();
+function buildIndex(){
+  INDEX = new Map();
+  (function walk(node, parentId, depth){
+    INDEX.set(node.id, { node, parentId, depth });
+    (node.children||[]).forEach(c => walk(c, node.id, depth+1));
+  })(TREE, null, 0);
+}
+buildIndex();
+
+const state = {
+  domain: 'storage',
+  selectedId: 'arr-prod01',
+  collapsed: new Set(),
+  search: '',
+  quickFilter: null,
+  tierFilter: null,
+  activeTab: 'hierarchy',
+  modal: null,
+  addAssetPending: null,
+  matchMergeSelections: {}
+};
+
+function switchDomain(d){
+  if(!DOMAINS[d] || d === state.domain) return;
+  state.domain = d;
+  TREE = DOMAINS[d];
+  buildIndex();
+  state.selectedId = TREE.id;
+  state.collapsed = new Set();
+  state.quickFilter = null;
+  state.tierFilter = null;
+  state.search = '';
+  if(state.activeTab === 'lineage') state.activeTab = 'hierarchy';
+  toast(`Switched to ${DOMAIN_LABELS[d]} domain.`);
+  renderAll();
+}
+
+const TODAY_REF = new Date('2026-07-01T00:00:00');
+function daysUntil(dateStr){ return Math.round((new Date(dateStr) - TODAY_REF) / 86400000); }
+
+/* ============================== UTILS ============================== */
+
+function escapeHtml(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function flatten(node, acc){ acc = acc || []; acc.push(node); (node.children||[]).forEach(c => flatten(c, acc)); return acc; }
+function getPathIds(id){
+  const path = []; let cur = id;
+  while(cur){ path.unshift(cur); const e = INDEX.get(cur); cur = e ? e.parentId : null; }
+  return path;
+}
+function tierGroup(tier){ return ['ORG','DC','CLUSTER','ARRAY'].includes(tier) ? tier : 'COMPONENT'; }
+
+function nodeMatchesSearch(node, q){
+  if(!q) return true;
+  q = q.toLowerCase();
+  return [node.name, node.serial, node.model].filter(Boolean).some(s => s.toLowerCase().includes(q));
+}
+function subtreeMatches(node, pred){
+  if(pred(node)) return true;
+  return (node.children||[]).some(c => subtreeMatches(c, pred));
+}
+function isVisible(node){
+  const searchOk = !state.search || subtreeMatches(node, n => nodeMatchesSearch(n, state.search));
+  const qfOk = !state.quickFilter || subtreeMatches(node, n => nodeMatchesQuickFilter(n, state.quickFilter));
+  const tierOk = !state.tierFilter || subtreeMatches(node, n => tierGroup(n.tier) === state.tierFilter);
+  return searchOk && qfOk && tierOk;
+}
+function nodeMatchesQuickFilter(node, f){
+  if(f === 'warranty') return typeof node.warrantyDays === 'number' && node.warrantyDays <= 90;
+  if(f === 'duplicate') return node.governance && node.governance.mergeStatus === 'pending';
+  if(f === 'certified') return node.governance && !!node.governance.certifiedDate;
+  return true;
+}
+
+function computeStats(){
+  const all = flatten(TREE).filter(n => n.id !== TREE.id);
+  const arrays = all.filter(n => n.tier === 'ARRAY');
+  const totalAssets = all.length;
+  const pendingConflicts = CONFLICTS.filter(c => !c.resolved && findNode(c.assetId)).length;
+  const warrantyExpiring = all.filter(n => typeof n.warrantyDays === 'number' && n.warrantyDays <= 90).length;
+  const totalRawTB = arrays.reduce((s,a) => s + (a.rawCapacityTB||0), 0);
+  const dqScores = arrays.filter(a => a.governance && typeof a.governance.dqScore === 'number').map(a => a.governance.dqScore);
+  const avgDQ = dqScores.length ? Math.round(dqScores.reduce((a,b)=>a+b,0)/dqScores.length) : 0;
+  return { totalAssets, pendingConflicts, warrantyExpiring, totalRawTB, avgDQ, arrayCount: arrays.length };
+}
+function formatCapacity(tb){ return tb >= 1000 ? (tb/1000).toFixed(2) + ' PB' : tb + ' TB'; }
+
+function findNode(id){ const e = INDEX.get(id); return e ? e.node : null; }
+
+function toast(msg){
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.getElementById('toastRoot').appendChild(el);
+  setTimeout(() => el.remove(), 2800);
+}
+function pushAudit(msg){
+  AUDIT_LOG.unshift({ time: 'just now', msg });
+}
+
+/* ============================== RENDER: SHELL ============================== */
+
+function countArrays(tree){ return flatten(tree).filter(n => n.tier === 'ARRAY').length; }
+
+function renderSidebarCounts(){
+  const all = flatten(TREE).filter(n => n.id !== TREE.id);
+  const dcCount = all.filter(n=>n.tier==='DC').length;
+  const cluCount = all.filter(n=>n.tier==='CLUSTER').length;
+  const arrCount = all.filter(n=>n.tier==='ARRAY').length;
+  const compCount = all.length - dcCount - cluCount - arrCount;
+  document.getElementById('tierCountORG').textContent = 1;
+  document.getElementById('tierCountDC').textContent = dcCount;
+  document.getElementById('tierCountCLUSTER').textContent = cluCount;
+  document.getElementById('tierCountARRAY').textContent = arrCount;
+  document.getElementById('tierCountCOMPONENT').textContent = compCount;
+
+  document.getElementById('domainStorageCount').textContent = countArrays(DOMAINS.storage);
+  document.getElementById('domainNetworkCount').textContent = countArrays(DOMAINS.network);
+  document.getElementById('domainHostsCount').textContent = countArrays(DOMAINS.hosts);
+  document.getElementById('domainCloudCount').textContent = countArrays(DOMAINS.cloud);
+  document.querySelectorAll('.sidebar-item[data-domain]').forEach(el => {
+    if(el.dataset.domain === 'pending') return;
+    el.classList.toggle('active', el.dataset.domain === state.domain);
+  });
+
+  const certified = all.filter(n => n.governance && n.governance.certifiedDate).length;
+  document.getElementById('qfWarrantyCount').textContent = all.filter(n => typeof n.warrantyDays==='number' && n.warrantyDays<=90).length;
+  document.getElementById('qfDuplicateCount').textContent = CONFLICTS.filter(c=>!c.resolved && findNode(c.assetId)).length;
+  document.getElementById('qfCertifiedCount').textContent = certified;
+
+  document.querySelectorAll('[data-tier-filter]').forEach(el => el.classList.toggle('qf-active', state.tierFilter === el.dataset.tierFilter));
+  document.querySelectorAll('[data-quick-filter]').forEach(el => el.classList.toggle('qf-active', state.quickFilter === el.dataset.quickFilter));
+}
+
+function renderStatStrip(){
+  const s = computeStats();
+  document.getElementById('statStrip').innerHTML = `
+    <div class="stat-card"><div class="stat-val c-orange">${s.totalAssets}</div><div class="stat-label">Total Assets Mastered</div><div class="stat-delta">Sample prototype dataset</div></div>
+    <div class="stat-card"><div class="stat-val c-green">${s.avgDQ}%</div><div class="stat-label">Avg Golden Record DQ Score</div><div class="stat-delta">Across ${s.arrayCount} arrays</div></div>
+    <div class="stat-card"><div class="stat-val c-cyan">4</div><div class="stat-label">Source Systems Federated</div><div class="stat-delta">Pure1 · CMDB · SAP · Jira</div></div>
+    <div class="stat-card"><div class="stat-val c-amber">${s.pendingConflicts}</div><div class="stat-label">Pending Merge Conflicts</div><div class="stat-delta ${s.pendingConflicts?'warn':''}">${s.pendingConflicts ? '⚠ Needs review' : '✓ All resolved'}</div></div>
+    <div class="stat-card"><div class="stat-val c-purple">${s.warrantyExpiring}</div><div class="stat-label">Warranty Expiring (&lt;90d)</div><div class="stat-delta ${s.warrantyExpiring?'warn':''}">${s.warrantyExpiring ? 'See Quick Filters' : 'None'}</div></div>
+    <div class="stat-card"><div class="stat-val c-green">${formatCapacity(s.totalRawTB)}</div><div class="stat-label">Total Raw Capacity Tracked</div><div class="stat-delta">${s.arrayCount} arrays</div></div>
+  `;
+}
+
+const TAB_META = {
+  hierarchy: { title:'Asset Hierarchy — Golden Record View', sub:'click any node to inspect its golden record; click a rollup node again to collapse its branch' },
+  golden: { title:'Golden Records', sub:'Flattened view of all mastered array and component records' },
+  governance: { title:'Governance', sub:'Data quality, sync status, and stewardship per array' },
+  financial: { title:'Financial View', sub:'Acquisition cost, depreciation, and support renewal tracking for mastered assets' },
+  dq: { title:'Data Quality', sub:'Golden record confidence scores across the fleet' },
+  lineage: { title:'Lineage', sub:'End-to-end hierarchy for the last selected asset' },
+  audit: { title:'Audit Log', sub:'Chronological record of MDM stewardship actions this session' }
+};
+
+function renderAll(){
+  renderSidebarCounts();
+  renderStatStrip();
+  const meta = TAB_META[state.activeTab];
+  const domainLabel = DOMAIN_LABELS[state.domain];
+  document.getElementById('subheaderTitle').textContent = state.activeTab === 'hierarchy' ? `${domainLabel} — Golden Record View` : meta.title;
+  document.getElementById('subheaderSub').textContent = state.activeTab === 'hierarchy' ? `Master Data Management · ${domainLabel} domain · ${meta.sub}` : meta.sub;
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === state.activeTab));
+  document.getElementById('content').innerHTML = renderContent();
+}
+
+/* ============================== RENDER: TREE + DETAIL (hierarchy tab) ============================== */
+
+function renderTreeNode(node, depth){
+  if(!isVisible(node)) return '';
+  const hasChildren = node.children && node.children.length > 0;
+  const collapsed = state.collapsed.has(node.id);
+  const selected = state.selectedId === node.id ? 'selected' : '';
+  const toggle = hasChildren ? (collapsed ? '▸' : '▾') : '';
+  const badge = tierBadge(node.tier);
+  let html = `<div class="tree-node depth-${Math.min(depth,4)} ${selected}" data-id="${node.id}">
+      <div class="tree-toggle" data-toggle="${node.id}">${toggle}</div>
+      <div class="tree-icon">${node.icon||''}</div>
+      <div class="tree-label">${escapeHtml(node.name)}</div>
+      <span class="tree-tier-badge ${badge.cls}">${badge.label}</span>
+    </div>`;
+  if(hasChildren && !collapsed){
+    node.children.forEach(c => { html += renderTreeNode(c, depth+1); });
+  }
+  return html;
+}
+
+function renderBreadcrumb(id){
+  const path = getPathIds(id).map(pid => findNode(pid));
+  return path.map((n,i) => i < path.length-1
+    ? `<span data-nav="${n.id}">${n.icon||''} ${escapeHtml(n.name)}</span><span class="sep">›</span>`
+    : `<span class="current">${n.icon||''} ${escapeHtml(n.name)}</span>`
+  ).join('');
+}
+
+function renderLineage(id){
+  const boxes = getPathIds(id).map(pid => findNode(pid)).map(n => {
+    const cur = n.id === id ? 'current' : '';
+    return `<div class="lineage-node"><div class="lineage-box ${cur}" data-nav="${n.id}">
+      <div class="lineage-box-icon">${n.icon||''}</div>
+      <div class="lineage-box-name">${escapeHtml(n.name.split('·')[0].trim())}</div>
+      <div class="lineage-box-type">${n.tier}</div>
+    </div></div>`;
+  });
+  let extra = '';
+  const node = findNode(id);
+  if(node && node.children && node.children.length){
+    const shown = node.children.slice(0,4);
+    const more = node.children.length - shown.length;
+    extra = `<div class="lineage-arrow">→</div><div class="lineage-node" style="gap:4px">` +
+      shown.map(c => `<div class="lineage-box" style="min-width:100px;padding:7px 10px;" data-nav="${c.id}">
+        <div class="lineage-box-icon" style="font-size:13px">${c.icon||''}</div>
+        <div class="lineage-box-name" style="font-size:10px">${escapeHtml(c.name)}</div>
+        <div class="lineage-box-type">${c.tier}</div>
+      </div>`).join('') +
+      (more > 0 ? `<div style="font-size:10px;color:var(--text-muted);text-align:center;">+${more} more</div>` : '') +
+      `</div>`;
+  }
+  return boxes.join('<div class="lineage-arrow">→</div>') + extra;
+}
+
+function govPill(node){
+  const g = node.governance;
+  if(!g) return '';
+  const dqClass = g.dqScore >= 90 ? 'gov-ok' : g.dqScore >= 70 ? 'gov-pend' : 'gov-fail';
+  const cmdbClass = g.cmdbSync === 'ok' ? 'gov-ok' : g.cmdbSync === 'pending' ? 'gov-pend' : 'gov-fail';
+  const mergeText = g.mergeStatus === 'resolved' ? '<span class="gov-pill gov-ok">Merge Resolved ✓</span>'
+    : g.mergeStatus === 'pending' ? '<span class="gov-pill gov-pend">Merge Conflict Pending</span>'
+    : '';
+  return `
+    <span class="gov-label">Governance</span>
+    <span class="gov-pill ${dqClass}">DQ Score ${g.dqScore ?? '—'}/100</span>
+    ${node.tier==='ARRAY' ? `<span class="gov-pill ${cmdbClass}">CMDB Sync ${g.cmdbSync==='ok'?'✓':g.cmdbSync==='pending'?'…':'✗'}</span>` : ''}
+    ${mergeText}
+    <span class="gov-pill ${g.certifiedDate ? 'gov-ok' : 'gov-pend'}">${g.certifiedDate ? 'Certified ' + g.certifiedDate : 'Not Certified'}</span>
+    <span class="gov-val">Steward: ${escapeHtml(g.steward||'Unassigned')}</span>
+  `;
+}
+
+function renderAssetDetail(node){
+  const typeClass = TYPE_ICON_CLASS[node.tier] || 'type-array';
+  const attrsHtml = (node.attrs||[]).map(a => `
+    <div class="attr-item">
+      <div class="attr-key">${escapeHtml(a.key)}</div>
+      <div class="attr-val ${a.mono?'mono':''}" ${a.color?`style="color:var(--${a.color})"`:''}>${escapeHtml(a.val)}</div>
+    </div>`).join('');
+
+  const sparkHtml = node.sparkline ? `
+    <div class="sparkline-row">
+      <div class="sparkline-title">Capacity Utilization — Last ${node.sparkline.length} Weeks</div>
+      <div class="spark-bars">${node.sparkline.map(v => {
+        const color = v >= 85 ? 'var(--pure-orange)' : v >= 70 ? 'var(--amber)' : 'var(--green)';
+        return `<div class="spark-bar" style="height:${v}%;background:${color}"></div>`;
+      }).join('')}</div>
+    </div>` : '';
+
+  const chipsHtml = node.chips ? `<div class="chip-row">${node.chips.map(c => `<div class="chip">${escapeHtml(c)}</div>`).join('')}</div>` : '';
+
+  const childrenHtml = (node.children && node.children.length) ? `
+    <div class="asset-card section-gap">
+      <div class="panel-header"><span>📋</span><h3>Child Assets — Components &amp; Drives (${node.children.length})</h3></div>
+      <table class="children-table">
+        <thead><tr><th>Asset Name</th><th>Type</th><th>Serial Number</th><th>Model</th><th>Status</th><th>Warranty</th><th>Source</th></tr></thead>
+        <tbody>${node.children.map(c => `
+          <tr>
+            <td class="primary" data-nav="${c.id}">${escapeHtml(c.name)}</td>
+            <td><span class="tree-tier-badge ${tierBadge(c.tier).cls}">${tierBadge(c.tier).label}</span></td>
+            <td class="mono">${escapeHtml(c.serial||'—')}</td>
+            <td>${escapeHtml(c.model||'—')}</td>
+            <td><span class="status-dot ${c.status==='warning'?'s-warn':c.status==='critical'?'s-error':'s-active'}"></span> ${c.status==='warning'?'Wear Alert':c.status==='critical'?'Critical':'Active'}</td>
+            <td style="color:${(c.warrantyDays||9999)<=90?'var(--amber)':'var(--green)'}">${c.warrantyDays!=null ? (c.warrantyDays<=90? c.warrantyDays+'d' : (c.warrantyDays/365).toFixed(1)+'y') : '—'}</td>
+            <td>Pure1</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>` : '';
+
+  const alertsHtml = (node.alerts && node.alerts.length) ? `
+    <div class="alerts-mini">
+      <div class="panel-header"><span>🔔</span><h3>Active Alerts</h3></div>
+      ${node.alerts.map(a => `<div class="alert-item"><div class="alert-dot ${a.level}"></div><div class="alert-msg">${escapeHtml(a.msg)}</div><div class="alert-time">${escapeHtml(a.time)}</div></div>`).join('')}
+    </div>` : '';
+
+  const syncHtml = node.sourceSync ? `
+    <div class="alerts-mini" style="max-width:240px;flex-shrink:0">
+      <div class="panel-header"><span>⚡</span><h3>MDM Source Sync</h3></div>
+      ${node.sourceSync.map(s => `<div class="alert-item"><div class="alert-dot" style="background:${s.status==='ok'?'var(--green)':'var(--amber)'}"></div><div class="alert-msg">${escapeHtml(s.system)}</div><div class="alert-time">${s.status==='ok'?escapeHtml(s.time):'⚠ '+escapeHtml(s.time)}</div></div>`).join('')}
+    </div>` : '';
+
+  const alertsRow = (alertsHtml || syncHtml) ? `<div class="alerts-row">${alertsHtml}${syncHtml}</div>` : '';
+
+  const tagsHtml = (node.tags||[]).map(t => `<span class="tag tag-${t.type}">${escapeHtml(t.label)}</span>`).join('');
+  const sourcesLabel = node.meta ? node.meta.sources.join(' · ') : (node.attrs||[]).find(a=>a.key==='Source System') ? node.attrs.find(a=>a.key==='Source System').val : '—';
+
+  return `
+    <div class="asset-card">
+      <div class="asset-card-header">
+        <div class="asset-type-icon ${typeClass}">${node.icon||''}</div>
+        <div class="asset-header-info">
+          <div class="asset-name">${escapeHtml(node.name)}</div>
+          <div class="asset-id">MDM-GR-${node.id.toUpperCase()} ${node.serial ? '· Serial: '+escapeHtml(node.serial) : ''}</div>
+          <div class="asset-tags">${tagsHtml}</div>
+        </div>
+        <div class="asset-header-meta">
+          <div class="meta-chip"><span class="mkey">Golden Record</span><span class="mval" style="color:${node.meta && node.meta.goldenRecord==='certified' ? 'var(--green)' : 'var(--amber)'}">${node.meta ? node.meta.goldenRecord.toUpperCase() : 'N/A'}</span></div>
+          <div class="meta-chip"><span class="mkey">Sources</span><span class="mval">${escapeHtml(sourcesLabel)}</span></div>
+          <div class="meta-chip"><span class="mkey">Last Updated</span><span class="mval">${node.meta ? escapeHtml(node.meta.lastUpdated) : '—'}</span></div>
+        </div>
+      </div>
+      <div class="attr-grid">${attrsHtml}</div>
+      ${sparkHtml}
+      ${chipsHtml}
+      <div class="gov-row">${govPill(node)}</div>
+    </div>
+
+    <div class="lineage-panel section-gap">
+      <div class="panel-header"><span>🔗</span><h3>Asset Lineage — End-to-End Hierarchy</h3></div>
+      <div class="lineage-flow">${renderLineage(node.id)}</div>
+    </div>
+
+    ${childrenHtml}
+    ${alertsRow}
+  `;
+}
+
+function renderRollup(node){
+  const arrays = flatten(node).filter(n => n.tier === 'ARRAY');
+  const totalTB = arrays.reduce((s,a) => s + (a.rawCapacityTB||0), 0);
+  const dqScores = arrays.filter(a=>a.governance).map(a=>a.governance.dqScore);
+  const avgDQ = dqScores.length ? Math.round(dqScores.reduce((a,b)=>a+b,0)/dqScores.length) : null;
+  const childRows = (node.children||[]).map(c => {
+    const isArr = c.tier === 'ARRAY';
+    return `<tr>
+      <td class="primary" data-nav="${c.id}">${c.icon||''} ${escapeHtml(c.name)}</td>
+      <td><span class="tree-tier-badge ${tierBadge(c.tier).cls}">${tierBadge(c.tier).label}</span></td>
+      <td>${isArr ? (c.model||'—') : (c.children?c.children.length+' items':'—')}</td>
+      <td>${isArr && c.governance ? c.governance.dqScore+'/100' : '—'}</td>
+      <td>${isArr && c.governance && c.governance.mergeStatus==='pending' ? '<span class="gov-pill gov-pend">Conflict</span>' : (isArr ? '<span class="gov-pill gov-ok">Clean</span>' : '—')}</td>
+    </tr>`;
+  }).join('');
+
+  const alertPool = arrays.flatMap(a => (a.alerts||[]).map(al => ({...al, asset:a.name})));
+  const shownAlerts = alertPool.slice(0,5);
+  const alertsHtml = shownAlerts.length ? `
+    <div class="alerts-mini section-gap">
+      <div class="panel-header"><span>🔔</span><h3>Rollup Alerts (${alertPool.length}${alertPool.length>5?', showing 5':''})</h3></div>
+      ${shownAlerts.map(a => `<div class="alert-item"><div class="alert-dot ${a.level}"></div><div class="alert-msg"><b>${escapeHtml(a.asset)}:</b> ${escapeHtml(a.msg)}</div><div class="alert-time">${escapeHtml(a.time)}</div></div>`).join('')}
+    </div>` : '';
+
+  const emptyNote = (!node.children || !node.children.length) ? `<div class="placeholder-panel">No mastered assets under ${escapeHtml(node.name)} yet.${node.id==='dc-apac' ? ' 5 assets are tracked in the onboarding queue pending deployment (not yet part of the Asset MDM golden record set).' : ''}</div>` : '';
+
+  return `
+    <div class="asset-card">
+      <div class="asset-card-header">
+        <div class="asset-type-icon type-cluster">${node.icon||''}</div>
+        <div class="asset-header-info">
+          <div class="asset-name">${escapeHtml(node.name)}</div>
+          <div class="asset-id">${node.tier} rollup · ${arrays.length} array(s) mastered beneath this node</div>
+        </div>
+        <div class="asset-header-meta">
+          <div class="meta-chip"><span class="mkey">Raw Capacity</span><span class="mval">${formatCapacity(totalTB)}</span></div>
+          <div class="meta-chip"><span class="mkey">Avg DQ Score</span><span class="mval">${avgDQ!=null ? avgDQ+'/100' : '—'}</span></div>
+        </div>
+      </div>
+      ${node.children && node.children.length ? `
+      <table class="children-table">
+        <thead><tr><th>Name</th><th>Tier</th><th>Model / Count</th><th>DQ Score</th><th>Merge Status</th></tr></thead>
+        <tbody>${childRows}</tbody>
+      </table>` : emptyNote}
+    </div>
+    ${alertsHtml}
+  `;
+}
+
+function renderDetail(id){
+  const node = findNode(id);
+  if(!node) return '';
+  if(['ORG','DC','CLUSTER'].includes(node.tier)) return renderRollup(node);
+  return renderAssetDetail(node);
+}
+
+function renderHierarchyTab(){
+  return `
+    <div class="hierarchy-container">
+      <div class="tree-panel">
+        <div class="panel-header"><span>🌳</span><h3>Asset Hierarchy Tree</h3><span class="ml" style="font-size:10px;color:var(--text-muted)">5 tiers</span></div>
+        <div class="search-bar"><input type="text" id="treeSearch" placeholder="Search assets, serials, models…" value="${escapeHtml(state.search)}" /></div>
+        <div class="tree-body" id="treeBody">${renderTreeNode(TREE, 0)}</div>
+      </div>
+      <div class="detail-panel">
+        <div class="breadcrumb">${renderBreadcrumb(state.selectedId)}</div>
+        ${renderDetail(state.selectedId)}
+      </div>
+    </div>
+  `;
+}
+
+/* ============================== RENDER: OTHER TABS ============================== */
+
+function renderGoldenRecordsTab(){
+  const all = flatten(TREE).filter(n => n.id !== TREE.id && n.tier !== 'DC' && n.tier !== 'CLUSTER');
+  const rows = all.map(n => `
+    <tr>
+      <td class="primary" data-nav-tab="${n.id}">${n.icon||''} ${escapeHtml(n.name)}</td>
+      <td><span class="tree-tier-badge ${tierBadge(n.tier).cls}">${tierBadge(n.tier).label}</span></td>
+      <td class="mono">${escapeHtml(n.model||'—')}</td>
+      <td>${n.governance ? n.governance.dqScore+'/100' : '—'}</td>
+      <td>${n.governance && n.governance.mergeStatus==='pending' ? '<span class="gov-pill gov-pend">Conflict</span>' : n.governance && n.governance.mergeStatus==='resolved' ? '<span class="gov-pill gov-ok">Resolved</span>' : '<span class="gov-pill gov-ok">Clean</span>'}</td>
+      <td>${n.meta ? n.meta.sources.length : '1'}</td>
+    </tr>`).join('');
+  return `
+    <div class="asset-card">
+      <div class="panel-header"><span>🏅</span><h3>Golden Records (${all.length})</h3></div>
+      <table class="children-table">
+        <thead><tr><th>Name</th><th>Tier</th><th>Model</th><th>DQ Score</th><th>Merge Status</th><th>Source Count</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderGovernanceTab(){
+  const arrays = flatten(TREE).filter(n => n.tier === 'ARRAY');
+  const rows = arrays.map(n => `
+    <tr>
+      <td class="primary" data-nav-tab="${n.id}">${n.icon||''} ${escapeHtml(n.name)}</td>
+      <td>${n.governance.dqScore}/100</td>
+      <td><span class="gov-pill ${n.governance.cmdbSync==='ok'?'gov-ok':'gov-pend'}">${n.governance.cmdbSync}</span></td>
+      <td><span class="gov-pill ${n.governance.sapDelta==='ok'?'gov-ok':'gov-pend'}">${n.governance.sapDelta}</span></td>
+      <td>${n.governance.certifiedDate || '<span class="gov-pill gov-pend">Not Certified</span>'}</td>
+      <td>${escapeHtml(n.governance.steward)}</td>
+      <td>${n.governance.mergeStatus==='pending' ? '<span class="gov-pill gov-pend">Pending</span>' : n.governance.mergeStatus==='resolved' ? '<span class="gov-pill gov-ok">Resolved</span>' : '<span class="gov-pill gov-ok">Clean</span>'}</td>
+    </tr>`).join('');
+  return `
+    <div class="asset-card">
+      <div class="panel-header"><span>🛡️</span><h3>Governance — Array Golden Records</h3></div>
+      <table class="children-table">
+        <thead><tr><th>Array</th><th>DQ Score</th><th>CMDB Sync</th><th>SAP Delta</th><th>Certified</th><th>Steward</th><th>Merge Status</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderFinancialTab(){
+  const arrays = flatten(DOMAINS.storage).filter(n => n.tier === 'ARRAY' && n.financial);
+  const totalCapex = arrays.reduce((s,a) => s + a.financial.acquisitionCostUSD, 0);
+  const totalBook = arrays.reduce((s,a) => s + a.financial.currentBookValueUSD, 0);
+  const totalSupport = arrays.reduce((s,a) => s + a.financial.annualSupportCostUSD, 0);
+  const renewalsDueSoon = arrays.filter(a => daysUntil(a.financial.supportRenewalDate) <= 90).length;
+
+  const byCC = {};
+  arrays.forEach(a => {
+    const cc = a.financial.costCenter;
+    byCC[cc] = byCC[cc] || { count:0, book:0, support:0 };
+    byCC[cc].count++; byCC[cc].book += a.financial.currentBookValueUSD; byCC[cc].support += a.financial.annualSupportCostUSD;
+  });
+  const ccCards = Object.entries(byCC).map(([cc,v]) => `
+    <div class="stat-card"><div class="stat-val c-cyan">$${Math.round(v.book/1000)}k</div><div class="stat-label">${escapeHtml(cc)} · ${v.count} asset(s)</div><div class="stat-delta">$${Math.round(v.support/1000)}k/yr support</div></div>
+  `).join('');
+
+  const rows = arrays.map(a => {
+    const d = daysUntil(a.financial.supportRenewalDate);
+    const renewColor = d <= 0 ? 'var(--red)' : d <= 90 ? 'var(--amber)' : 'var(--green)';
+    const renewLabel = d <= 0 ? 'OVERDUE' : d + 'd';
+    return `<tr>
+      <td class="primary" data-nav-tab="${a.id}">${a.icon||''} ${escapeHtml(a.name)}</td>
+      <td class="mono">${escapeHtml(a.financial.costCenter)}</td>
+      <td class="mono">$${a.financial.acquisitionCostUSD.toLocaleString()}</td>
+      <td class="mono">$${a.financial.currentBookValueUSD.toLocaleString()}</td>
+      <td>${escapeHtml(a.financial.depreciationMethod)} · ${a.financial.usefulLifeYears}y</td>
+      <td class="mono">$${a.financial.annualSupportCostUSD.toLocaleString()}/yr</td>
+      <td class="mono" style="color:${renewColor}">${a.financial.supportRenewalDate} (${renewLabel})</td>
+    </tr>`;
+  }).join('');
+
+  return `
+    <div class="stat-strip" style="margin-bottom:16px;border-radius:8px;overflow:hidden;">
+      <div class="stat-card"><div class="stat-val c-orange">$${Math.round(totalCapex/1000)}k</div><div class="stat-label">Total Acquisition Cost (CapEx)</div><div class="stat-delta">${arrays.length} arrays</div></div>
+      <div class="stat-card"><div class="stat-val c-green">$${Math.round(totalBook/1000)}k</div><div class="stat-label">Current Book Value</div><div class="stat-delta">Straight-line depreciation</div></div>
+      <div class="stat-card"><div class="stat-val c-cyan">$${Math.round(totalSupport/1000)}k/yr</div><div class="stat-label">Annual Support Spend</div><div class="stat-delta">Across ${arrays.length} arrays</div></div>
+      <div class="stat-card"><div class="stat-val c-amber">${renewalsDueSoon}</div><div class="stat-label">Renewals Due (&lt;90d)</div><div class="stat-delta ${renewalsDueSoon?'warn':''}">${renewalsDueSoon ? '⚠ Budget for renewal' : 'None'}</div></div>
+    </div>
+    <div class="asset-card">
+      <div class="panel-header"><span>💰</span><h3>Cost Center Breakdown</h3></div>
+      <div class="stat-strip" style="border:none;">${ccCards}</div>
+    </div>
+    <div class="asset-card section-gap">
+      <div class="panel-header"><span>📄</span><h3>Financial Detail — Storage Arrays</h3></div>
+      <table class="children-table">
+        <thead><tr><th>Array</th><th>Cost Center</th><th>Acquisition Cost</th><th>Book Value</th><th>Depreciation</th><th>Annual Support</th><th>Renewal Date</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div class="placeholder-panel" style="text-align:left;padding:12px 20px;">Financial attributes are currently tracked for the Storage Arrays domain only — Network Fabric, Host Connectors, and Cloud Volumes don't carry cost master data in this prototype yet.</div>
+  `;
+}
+
+function renderDataQualityTab(){
+  const arrays = flatten(TREE).filter(n => n.tier === 'ARRAY' && n.governance);
+  const s = computeStats();
+  const rows = arrays.map(a => {
+    const score = a.governance.dqScore;
+    const color = score >= 90 ? 'var(--green)' : score >= 70 ? 'var(--amber)' : 'var(--red)';
+    return `<div class="dq-bar-row">
+      <div class="dq-bar-name">${escapeHtml(a.name)}</div>
+      <div class="dq-bar-track"><div class="dq-bar-fill" style="width:${score}%;background:${color}"></div></div>
+      <div class="dq-bar-val" style="color:${color}">${score}</div>
+    </div>`;
+  }).join('');
+  return `
+    <div class="asset-card">
+      <div class="panel-header"><span>📊</span><h3>Data Quality — Fleet DQ Score (avg ${s.avgDQ}/100)</h3></div>
+      ${rows}
+      <div class="placeholder-panel" style="text-align:left;padding:16px 20px;">${s.pendingConflicts} unresolved merge conflict(s) are currently suppressing the fleet average — resolve them via <b>Match &amp; Merge</b> to raise completeness.</div>
+    </div>`;
+}
+
+function renderLineageTab(){
+  const node = findNode(state.selectedId);
+  return `
+    <div class="lineage-panel">
+      <div class="panel-header"><span>🔗</span><h3>Lineage — ${node ? escapeHtml(node.name) : 'no selection'}</h3></div>
+      <div class="lineage-flow">${renderLineage(state.selectedId)}</div>
+    </div>
+    <div class="placeholder-panel">Click any node in the Asset Hierarchy tab to update this view.</div>`;
+}
+
+function renderAuditTab(){
+  const rows = AUDIT_LOG.map(a => `<div class="alert-item"><div class="alert-dot info"></div><div class="alert-msg">${escapeHtml(a.msg)}</div><div class="alert-time">${escapeHtml(a.time)}</div></div>`).join('');
+  return `
+    <div class="alerts-mini">
+      <div class="panel-header"><span>🗒️</span><h3>Audit Log (${AUDIT_LOG.length})</h3></div>
+      ${rows}
+    </div>`;
+}
+
+function renderContent(){
+  if(state.activeTab === 'hierarchy') return renderHierarchyTab();
+  if(state.activeTab === 'golden') return renderGoldenRecordsTab();
+  if(state.activeTab === 'governance') return renderGovernanceTab();
+  if(state.activeTab === 'financial') return renderFinancialTab();
+  if(state.activeTab === 'dq') return renderDataQualityTab();
+  if(state.activeTab === 'lineage') return renderLineageTab();
+  if(state.activeTab === 'audit') return renderAuditTab();
+  return '';
+}
+
+/* ============================== MODALS ============================== */
+
+function renderMatchMergeModal(){
+  const open = CONFLICTS.filter(c => !c.resolved);
+  const resolved = CONFLICTS.filter(c => c.resolved);
+  const body = open.length ? open.map(c => `
+    <div class="conflict-card" data-conflict="${c.id}">
+      <div class="conflict-field">${escapeHtml(c.field)}</div>
+      <div class="conflict-asset">${escapeHtml(c.assetName)}</div>
+      <div class="conflict-option ${state.matchMergeSelections[c.id]==='A'?'picked':''}" data-pick="${c.id}:A">
+        <div class="radio"></div>
+        <div><div class="src">${escapeHtml(c.sourceA.system)}</div><div class="val">${escapeHtml(c.sourceA.value)}</div></div>
+      </div>
+      <div class="conflict-option ${state.matchMergeSelections[c.id]==='B'?'picked':''}" data-pick="${c.id}:B">
+        <div class="radio"></div>
+        <div><div class="src">${escapeHtml(c.sourceB.system)}</div><div class="val">${escapeHtml(c.sourceB.value)}</div></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+        <button class="btn btn-primary" data-resolve="${c.id}" style="padding:5px 12px;font-size:11px;">Apply Resolution</button>
+      </div>
+    </div>`).join('') : '<div class="placeholder-panel">No pending conflicts — the fleet is fully reconciled.</div>';
+
+  const resolvedHtml = resolved.length ? `
+    <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Resolved this session</div>
+    ${resolved.map(c => `<div class="conflict-card"><div class="conflict-field">${escapeHtml(c.field)}</div><div class="conflict-asset">${escapeHtml(c.assetName)}</div><div class="conflict-resolved-tag">✓ Resolved — kept ${c.picked==='A'?escapeHtml(c.sourceA.system):escapeHtml(c.sourceB.system)} value</div></div>`).join('')}
+  ` : '';
+
+  return `
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal-box">
+        <div class="modal-header"><span>⚑</span><h3>Match &amp; Merge — ${open.length} Pending Conflict(s)</h3><span class="modal-close" id="modalClose">✕</span></div>
+        <div class="modal-body">${body}${resolvedHtml}</div>
+      </div>
+    </div>`;
+}
+
+function renderAddAssetModal(){
+  const clusters = flatten(TREE).filter(n => n.tier === 'CLUSTER');
+  return `
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal-box">
+        <div class="modal-header"><span>＋</span><h3>Add Asset</h3><span class="modal-close" id="modalClose">✕</span></div>
+        <div class="modal-body">
+          <div class="form-row"><label>Asset Name</label><input type="text" id="newAssetName" placeholder="e.g. FA-//PSTG-PROD-03" /></div>
+          <div class="form-row"><label>Model</label><input type="text" id="newAssetModel" placeholder="e.g. FlashArray //X70 R3" /></div>
+          <div class="form-row"><label>Parent Cluster</label>
+            <select id="newAssetCluster">${clusters.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('')}</select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" id="modalCancel">Cancel</button>
+          <button class="btn btn-primary" id="modalSubmitAdd">Onboard Asset</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderModal(){
+  const root = document.getElementById('modalRoot');
+  if(!state.modal){ root.innerHTML = ''; return; }
+  root.innerHTML = state.modal === 'matchmerge' ? renderMatchMergeModal() : renderAddAssetModal();
+}
+
+/* ============================== EVENT WIRING ============================== */
+
+document.addEventListener('click', function(e){
+  const toggleEl = e.target.closest('[data-toggle]');
+  if(toggleEl){
+    const id = toggleEl.dataset.toggle;
+    if(state.collapsed.has(id)) state.collapsed.delete(id); else state.collapsed.add(id);
+    renderAll();
+    return;
+  }
+
+  const navEl = e.target.closest('[data-nav]');
+  if(navEl){
+    state.selectedId = navEl.dataset.nav;
+    getPathIds(state.selectedId).forEach(pid => state.collapsed.delete(pid));
+    renderAll();
+    return;
+  }
+
+  const navTabEl = e.target.closest('[data-nav-tab]');
+  if(navTabEl){
+    state.selectedId = navTabEl.dataset.navTab;
+    state.activeTab = 'hierarchy';
+    getPathIds(state.selectedId).forEach(pid => state.collapsed.delete(pid));
+    renderAll();
+    return;
+  }
+
+  const treeNodeEl = e.target.closest('.tree-node');
+  if(treeNodeEl && !e.target.closest('[data-toggle]')){
+    const id = treeNodeEl.dataset.id;
+    state.selectedId = id;
+    const node = findNode(id);
+    if(node && node.children && node.children.length){
+      if(state.collapsed.has(id)) state.collapsed.delete(id); else state.collapsed.add(id);
+    }
+    renderAll();
+    return;
+  }
+
+  const tabEl = e.target.closest('.nav-tab');
+  if(tabEl){
+    state.activeTab = tabEl.dataset.tab;
+    renderAll();
+    return;
+  }
+
+  const qfEl = e.target.closest('[data-quick-filter]');
+  if(qfEl){
+    const f = qfEl.dataset.quickFilter;
+    state.quickFilter = state.quickFilter === f ? null : f;
+    renderAll();
+    return;
+  }
+  const tierEl = e.target.closest('[data-tier-filter]');
+  if(tierEl){
+    const f = tierEl.dataset.tierFilter;
+    state.tierFilter = state.tierFilter === f ? null : f;
+    renderAll();
+    return;
+  }
+  const domainEl = e.target.closest('[data-domain]');
+  if(domainEl){
+    const d = domainEl.dataset.domain;
+    if(d === 'pending'){
+      toast('Pending deployment items are tracked in the onboarding queue — not yet part of any Asset MDM domain tree.');
+      return;
+    }
+    if(!DOMAINS[d]){
+      toast('This domain is not modeled in this rapid prototype.');
+      return;
+    }
+    switchDomain(d);
+    return;
+  }
+
+  if(e.target.id === 'btnSync'){
+    document.getElementById('srcSap').style.color = 'var(--green)';
+    pushAudit('Manual source sync triggered — Pure1, CMDB, SAP, and Jira re-polled.');
+    toast('Sync triggered — all 4 source systems re-polled.');
+    renderAll();
+    return;
+  }
+
+  if(e.target.id === 'btnExport'){
+    const node = findNode(state.selectedId);
+    const blob = new Blob([JSON.stringify(node, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `${node.id}.golden-record.json`; a.click();
+    URL.revokeObjectURL(url);
+    toast(`Exported golden record for ${node.name}`);
+    return;
+  }
+
+  if(e.target.id === 'btnMatchMerge'){
+    state.modal = 'matchmerge';
+    renderModal();
+    return;
+  }
+  if(e.target.id === 'btnAddAsset'){
+    state.modal = 'addasset';
+    renderModal();
+    return;
+  }
+  if(e.target.id === 'modalClose' || e.target.id === 'modalCancel' || e.target.id === 'modalOverlay'){
+    state.modal = null;
+    renderModal();
+    return;
+  }
+
+  const pickEl = e.target.closest('[data-pick]');
+  if(pickEl){
+    const [cid, side] = pickEl.dataset.pick.split(':');
+    state.matchMergeSelections[cid] = side;
+    renderModal();
+    return;
+  }
+  const resolveEl = e.target.closest('[data-resolve]');
+  if(resolveEl){
+    const cid = resolveEl.dataset.resolve;
+    const conflict = CONFLICTS.find(c => c.id === cid);
+    const pick = state.matchMergeSelections[cid];
+    if(!pick){ toast('Pick a source value before applying the resolution.'); return; }
+    conflict.resolved = true;
+    conflict.picked = pick;
+    const node = findNode(conflict.assetId);
+    if(node && node.governance) node.governance.mergeStatus = 'resolved';
+    const winner = pick === 'A' ? conflict.sourceA.system : conflict.sourceB.system;
+    pushAudit(`Steward resolved "${conflict.field}" conflict on ${conflict.assetName} — kept ${winner} value.`);
+    toast(`Resolved: kept ${winner} value for ${conflict.assetName}.`);
+    renderModal();
+    renderAll();
+    return;
+  }
+
+  if(e.target.id === 'modalSubmitAdd'){
+    const name = document.getElementById('newAssetName').value.trim();
+    const model = document.getElementById('newAssetModel').value.trim();
+    const clusterId = document.getElementById('newAssetCluster').value;
+    if(!name || !model){ toast('Enter both a name and a model.'); return; }
+    const cluster = findNode(clusterId);
+    const newId = 'arr-custom-' + Date.now();
+    const newNode = {
+      id:newId, tier:'ARRAY', name, icon:'🗄️', status:'pending', model,
+      meta:{ goldenRecord:'pending', sources:['Manual Entry'], lastUpdated:'just now' },
+      tags:[{label:'PENDING REVIEW',type:'warning'},{label:'NEWLY ONBOARDED',type:'neutral'}],
+      attrs:[{key:'Model', val:model},{key:'Parent Cluster', val:cluster.name}],
+      governance:{dqScore:40, cmdbSync:'pending', sapDelta:'pending', certifiedDate:null, steward:'Unassigned', mergeStatus:'pending', confidence:0.3},
+      alerts:[{level:'info', msg:'New asset onboarded — awaiting golden record certification.', time:'just now'}],
+      children:[]
+    };
+    cluster.children = cluster.children || [];
+    cluster.children.push(newNode);
+    buildIndex();
+    state.selectedId = newId;
+    state.activeTab = 'hierarchy';
+    getPathIds(newId).forEach(pid => state.collapsed.delete(pid));
+    pushAudit(`New candidate record "${name}" manually onboarded under ${cluster.name} — DQ score 40/100, awaiting certification.`);
+    toast(`${name} added — flagged for certification.`);
+    state.modal = null;
+    renderModal();
+    renderAll();
+    return;
+  }
+});
+
+document.addEventListener('input', function(e){
+  if(e.target.id === 'treeSearch'){
+    state.search = e.target.value;
+    document.getElementById('treeBody').innerHTML = renderTreeNode(TREE, 0);
+    renderSidebarCounts();
+  }
+});
+
+/* ============================== INIT ============================== */
+
+document.querySelectorAll('.tree-node').forEach(()=>{});
+renderAll();
+</script>
+</body>
+</html>

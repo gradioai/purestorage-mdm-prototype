@@ -480,7 +480,7 @@ const DOMAINS = { storage: {
               ],
               chips:['NVMe-oF','iSCSI','Fibre Channel 32G','ActiveCluster','SafeMode','Kubernetes CSI'],
               sparkline:[55,58,60,62,64,67,70,72,74,76,77,79],
-              governance:{dqScore:96, cmdbSync:'ok', sapDelta:'pending', certifiedDate:'2026-06-28', steward:'A. De', mergeStatus:'pending', confidence:0.9},
+              governance:{dqScore:96, cmdbSync:'ok', sapDelta:'pending', certifiedDate:'2026-06-28', steward:'Person1', mergeStatus:'pending', confidence:0.9},
               alerts:[
                 {level:'warn', msg:'CH0.BAY2 — NVMe drive wear level > 90%. Schedule replacement.', time:'2h ago'},
                 {level:'warn', msg:'Warranty expiry in 87 days — initiate Evergreen renewal workflow.', time:'1d ago'},
@@ -498,27 +498,27 @@ const DOMAINS = { storage: {
               children:[
                 { id:'prod01-sh0', tier:'SHELF', name:'SH0 · Controller Shelf', icon:'📦', status:'active', serial:'PSSH-2023-SH0-001', model:'PS-SH-4U',
                   attrs:[{key:'Model',val:'PS-SH-4U'},{key:'Firmware',val:'7.4.1',mono:true},{key:'Warranty',val:'87d',color:'amber'},{key:'Source System',val:'Pure1 Cloud'},{key:'Parent Array',val:'FA-//PSTG-PROD-01'}],
-                  governance:{dqScore:94,steward:'A. De'}, warrantyDays:87 },
+                  governance:{dqScore:94,steward:'Person1'}, warrantyDays:87 },
                 { id:'prod01-sh1', tier:'SHELF', name:'SH1 · Expansion Shelf', icon:'📦', status:'active', serial:'PSSH-2023-SH1-001', model:'PS-SH-EXP-4U',
                   attrs:[{key:'Model',val:'PS-SH-EXP-4U'},{key:'Firmware',val:'7.4.1',mono:true},{key:'Warranty',val:'1.4y',color:'green'},{key:'Source System',val:'Pure1 Cloud'},{key:'Parent Array',val:'FA-//PSTG-PROD-01'}],
-                  governance:{dqScore:95,steward:'A. De'}, warrantyDays:512 },
+                  governance:{dqScore:95,steward:'Person1'}, warrantyDays:512 },
                 { id:'prod01-ct0', tier:'CTRL', name:'CT0 · Controller A', icon:'🎛️', status:'active', serial:'PSCT-2023-CT0-001', model:'FA-CTRL-X90',
                   attrs:[{key:'Model',val:'FA-CTRL-X90'},{key:'Purity Version',val:'6.5.4.100',mono:true},{key:'Warranty',val:'87d',color:'amber'},{key:'Source System',val:'Pure1 Cloud'},{key:'Parent Array',val:'FA-//PSTG-PROD-01'}],
-                  governance:{dqScore:96,steward:'A. De'}, warrantyDays:87 },
+                  governance:{dqScore:96,steward:'Person1'}, warrantyDays:87 },
                 { id:'prod01-ct1', tier:'CTRL', name:'CT1 · Controller B', icon:'🎛️', status:'active', serial:'PSCT-2023-CT1-001', model:'FA-CTRL-X90',
                   attrs:[{key:'Model',val:'FA-CTRL-X90'},{key:'Purity Version',val:'6.5.4.100',mono:true},{key:'Warranty',val:'87d',color:'amber'},{key:'Source System',val:'Pure1 Cloud'},{key:'Parent Array',val:'FA-//PSTG-PROD-01'}],
-                  governance:{dqScore:96,steward:'A. De'}, warrantyDays:87 },
+                  governance:{dqScore:96,steward:'Person1'}, warrantyDays:87 },
                 { id:'prod01-bay0', tier:'DRIVE', name:'CH0.BAY0 · NVMe Drive', icon:'💾', status:'active', serial:'PSDV-NV-BAY0-001', model:'DirectFlash 30TB',
                   attrs:[{key:'Model',val:'DirectFlash 30TB'},{key:'Capacity',val:'30 TB'},{key:'Utilization',val:'72%'},{key:'Firmware',val:'2.4.1',mono:true},{key:'Warranty',val:'1.4y',color:'green'},{key:'Source System',val:'Pure1 Cloud'},{key:'Parent Array',val:'FA-//PSTG-PROD-01'}],
-                  governance:{dqScore:93,steward:'A. De'}, warrantyDays:512 },
+                  governance:{dqScore:93,steward:'Person1'}, warrantyDays:512 },
                 { id:'prod01-bay2', tier:'DRIVE', name:'CH0.BAY2 · NVMe Drive', icon:'💾', status:'warning', serial:'PSDV-NV-BAY2-001', model:'DirectFlash 30TB',
                   attrs:[{key:'Model',val:'DirectFlash 30TB'},{key:'Capacity',val:'30 TB'},{key:'Utilization',val:'94%',color:'amber'},{key:'Firmware',val:'2.4.0',mono:true},{key:'Warranty',val:'87d',color:'amber'},{key:'Source System',val:'Pure1 Cloud'},{key:'Parent Array',val:'FA-//PSTG-PROD-01'}],
-                  governance:{dqScore:78,steward:'A. De'},
+                  governance:{dqScore:78,steward:'Person1'},
                   alerts:[{level:'warn', msg:'Wear level exceeds 90% — schedule replacement.', time:'2h ago'}],
                   warrantyDays:87 },
                 { id:'prod01-nvram0', tier:'NVRAM', name:'NVRAM.0 · NVRAM Module', icon:'⚙️', status:'active', serial:'PSNV-2023-MOD-001', model:'FA-NVRAM-X90-0',
                   attrs:[{key:'Model',val:'FA-NVRAM-X90-0'},{key:'Capacity',val:'1 TB'},{key:'Firmware',val:'6.5.4',mono:true},{key:'Warranty',val:'1.4y',color:'green'},{key:'Source System',val:'Pure1 Cloud'},{key:'Parent Array',val:'FA-//PSTG-PROD-01'}],
-                  governance:{dqScore:95,steward:'A. De'}, warrantyDays:512 }
+                  governance:{dqScore:95,steward:'Person1'}, warrantyDays:512 }
               ]
             },
             { id:'arr-prod02', tier:'ARRAY', name:'FA-//PSTG-PROD-02', icon:'🗄️', status:'active',
@@ -537,7 +537,7 @@ const DOMAINS = { storage: {
               ],
               chips:['NVMe-oF','Fibre Channel 32G'],
               sparkline:[30,32,34,35,38,40,42,44,46,48,50,52],
-              governance:{dqScore:92, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-15', steward:'A. De', mergeStatus:'clean', confidence:0.97},
+              governance:{dqScore:92, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-15', steward:'Person1', mergeStatus:'clean', confidence:0.97},
               alerts:[],
               sourceSync:[ {system:'Pure1 Cloud', status:'ok', time:'6m ago'}, {system:'ServiceNow CMDB', status:'ok', time:'9m ago'} ],
               warrantyDays:512, rawCapacityTB:470,
@@ -545,10 +545,10 @@ const DOMAINS = { storage: {
               children:[
                 { id:'prod02-sh0', tier:'SHELF', name:'SH0 · Controller Shelf', icon:'📦', status:'active', serial:'PSSH-2024-SH0-201', model:'PS-SH-4U',
                   attrs:[{key:'Model',val:'PS-SH-4U'},{key:'Firmware',val:'7.4.1',mono:true},{key:'Warranty',val:'1.3y',color:'green'},{key:'Source System',val:'Pure1 Cloud'},{key:'Parent Array',val:'FA-//PSTG-PROD-02'}],
-                  governance:{dqScore:92,steward:'A. De'}, warrantyDays:475 },
+                  governance:{dqScore:92,steward:'Person1'}, warrantyDays:475 },
                 { id:'prod02-ct0', tier:'CTRL', name:'CT0 · Controller A', icon:'🎛️', status:'active', serial:'PSCT-2024-CT0-201', model:'FA-CTRL-X70',
                   attrs:[{key:'Model',val:'FA-CTRL-X70'},{key:'Purity Version',val:'6.5.2.80',mono:true},{key:'Warranty',val:'1.3y',color:'green'},{key:'Source System',val:'Pure1 Cloud'},{key:'Parent Array',val:'FA-//PSTG-PROD-02'}],
-                  governance:{dqScore:93,steward:'A. De'}, warrantyDays:475 }
+                  governance:{dqScore:93,steward:'Person1'}, warrantyDays:475 }
               ]
             }
           ]
@@ -567,7 +567,7 @@ const DOMAINS = { storage: {
                 {key:'Owner Team', val:'Platform Engineering'}
               ],
               chips:['NFS','S3'],
-              governance:{dqScore:90, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-10', steward:'R. Patel', mergeStatus:'clean', confidence:0.96},
+              governance:{dqScore:90, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-10', steward:'Person2', mergeStatus:'clean', confidence:0.96},
               alerts:[],
               sourceSync:[ {system:'Pure1 Cloud', status:'ok', time:'11m ago'}, {system:'Jira Assets', status:'ok', time:'20m ago'} ],
               warrantyDays:640, rawCapacityTB:150,
@@ -583,7 +583,7 @@ const DOMAINS = { storage: {
                 {key:'Data Center', val:'DC-NAM-01 · Santa Clara (unconfirmed)'},
                 {key:'Note', val:'88% match to FB-//PSTG-DEV-01 — awaiting steward confirmation'}
               ],
-              governance:{dqScore:58, cmdbSync:'pending', sapDelta:'pending', certifiedDate:null, steward:'R. Patel', mergeStatus:'pending', confidence:0.58},
+              governance:{dqScore:58, cmdbSync:'pending', sapDelta:'pending', certifiedDate:null, steward:'Person2', mergeStatus:'pending', confidence:0.58},
               alerts:[{level:'warn', msg:'Ingested from Jira Assets with no corroborating source — possible duplicate of FB-//PSTG-DEV-01.', time:'2d ago'}],
               sourceSync:[ {system:'Jira Assets', status:'warn', time:'2d ago'} ],
               warrantyDays:640, rawCapacityTB:120,
@@ -612,7 +612,7 @@ const DOMAINS = { storage: {
               ],
               chips:['FC','iSCSI'],
               sparkline:[20,22,24,25,27,29,30,33,35,37,40,42],
-              governance:{dqScore:94, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-20', steward:'M. Janssen', mergeStatus:'clean', confidence:0.98},
+              governance:{dqScore:94, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-20', steward:'Person3', mergeStatus:'clean', confidence:0.98},
               alerts:[],
               sourceSync:[ {system:'Pure1 Cloud', status:'ok', time:'5m ago'}, {system:'ServiceNow CMDB', status:'ok', time:'7m ago'}, {system:'SAP AM Module', status:'ok', time:'15m ago'} ],
               warrantyDays:900, rawCapacityTB:380,
@@ -633,7 +633,7 @@ const DOMAINS = { storage: {
               ],
               chips:['FC'],
               sparkline:[60,63,66,70,74,78,82,85,87,88,89,89],
-              governance:{dqScore:81, cmdbSync:'ok', sapDelta:'pending', certifiedDate:'2026-05-30', steward:'M. Janssen', mergeStatus:'pending', confidence:0.9},
+              governance:{dqScore:81, cmdbSync:'ok', sapDelta:'pending', certifiedDate:'2026-05-30', steward:'Person3', mergeStatus:'pending', confidence:0.9},
               alerts:[
                 {level:'crit', msg:'Controller B failover event at 06:12 UTC — running on single controller.', time:'3h ago'},
                 {level:'warn', msg:'Capacity at 89.1% — approaching critical threshold.', time:'5h ago'}
@@ -670,7 +670,7 @@ network: {
                 {key:'Data Center', val:'DC-NAM-01 · Santa Clara'},
                 {key:'Owner Team', val:'Network Engineering'}
               ],
-              governance:{dqScore:91, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-01', steward:'J. Kim', mergeStatus:'clean', confidence:0.95},
+              governance:{dqScore:91, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-01', steward:'Person4', mergeStatus:'clean', confidence:0.95},
               alerts:[], sourceSync:[ {system:'ServiceNow CMDB', status:'ok', time:'20m ago'} ],
               warrantyDays:640, children:[]
             },
@@ -685,7 +685,7 @@ network: {
                 {key:'Data Center', val:'DC-NAM-01 · Santa Clara'},
                 {key:'Owner Team', val:'Network Engineering'}
               ],
-              governance:{dqScore:90, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-01', steward:'J. Kim', mergeStatus:'clean', confidence:0.95},
+              governance:{dqScore:90, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-01', steward:'Person4', mergeStatus:'clean', confidence:0.95},
               alerts:[], sourceSync:[ {system:'ServiceNow CMDB', status:'ok', time:'22m ago'} ],
               warrantyDays:640, children:[]
             }
@@ -708,7 +708,7 @@ network: {
                 {key:'Data Center', val:'DC-EMEA-01 · Amsterdam'},
                 {key:'Owner Team', val:'Infra EMEA · Network'}
               ],
-              governance:{dqScore:88, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-05-20', steward:'M. Janssen', mergeStatus:'clean', confidence:0.93},
+              governance:{dqScore:88, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-05-20', steward:'Person3', mergeStatus:'clean', confidence:0.93},
               alerts:[], sourceSync:[ {system:'ServiceNow CMDB', status:'ok', time:'1h ago'} ],
               warrantyDays:420, children:[]
             }
@@ -737,7 +737,7 @@ hosts: {
                 {key:'Zoning', val:'Zoned to FAB-CORE-001'},
                 {key:'Owner Team', val:'Virtualization Platform'}
               ],
-              governance:{dqScore:89, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-05', steward:'R. Patel', mergeStatus:'clean', confidence:0.94},
+              governance:{dqScore:89, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-05', steward:'Person2', mergeStatus:'clean', confidence:0.94},
               alerts:[], sourceSync:[ {system:'ServiceNow CMDB', status:'ok', time:'30m ago'} ],
               warrantyDays:520, children:[]
             },
@@ -751,7 +751,7 @@ hosts: {
                 {key:'Multipath Policy', val:'Round Robin'},
                 {key:'Owner Team', val:'Virtualization Platform'}
               ],
-              governance:{dqScore:89, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-05', steward:'R. Patel', mergeStatus:'clean', confidence:0.94},
+              governance:{dqScore:89, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-05', steward:'Person2', mergeStatus:'clean', confidence:0.94},
               alerts:[], sourceSync:[ {system:'ServiceNow CMDB', status:'ok', time:'30m ago'} ],
               warrantyDays:520, children:[]
             }
@@ -768,7 +768,7 @@ hosts: {
                 {key:'CSI Driver', val:'Pure Service Orchestrator 6.4'},
                 {key:'Owner Team', val:'Platform Engineering'}
               ],
-              governance:{dqScore:85, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-01', steward:'R. Patel', mergeStatus:'clean', confidence:0.9},
+              governance:{dqScore:85, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-01', steward:'Person2', mergeStatus:'clean', confidence:0.9},
               alerts:[], sourceSync:[ {system:'Jira Assets', status:'ok', time:'2h ago'} ],
               warrantyDays:900, children:[]
             }
@@ -797,7 +797,7 @@ cloud: {
                 {key:'Encryption', val:'AES-256 (KMS)'},
                 {key:'Attached Instance', val:'i-0912faab3'}
               ],
-              governance:{dqScore:93, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-10', steward:'A. De', mergeStatus:'clean', confidence:0.96},
+              governance:{dqScore:93, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-10', steward:'Person1', mergeStatus:'clean', confidence:0.96},
               alerts:[], sourceSync:[ {system:'Pure1 Cloud', status:'ok', time:'10m ago'} ],
               warrantyDays:9999, children:[]
             },
@@ -811,7 +811,7 @@ cloud: {
                 {key:'Provisioned IOPS', val:'6,000'},
                 {key:'Encryption', val:'AES-256 (KMS)'}
               ],
-              governance:{dqScore:92, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-10', steward:'A. De', mergeStatus:'clean', confidence:0.96},
+              governance:{dqScore:92, cmdbSync:'ok', sapDelta:'ok', certifiedDate:'2026-06-10', steward:'Person1', mergeStatus:'clean', confidence:0.96},
               alerts:[], sourceSync:[ {system:'Pure1 Cloud', status:'ok', time:'10m ago'} ],
               warrantyDays:9999, children:[]
             }
@@ -857,7 +857,7 @@ const CONFLICTS = [
 ];
 
 let AUDIT_LOG = [
-  { time:'2026-06-30 14:02', msg:'Steward A. De certified golden record for FA-//PSTG-PROD-01 (DQ 96/100).' },
+  { time:'2026-06-30 14:02', msg:'Steward Person1 certified golden record for FA-//PSTG-PROD-01 (DQ 96/100).' },
   { time:'2026-06-29 08:30', msg:'New candidate record FB-//PSTG-QA-01 ingested from Jira Assets — flagged as possible duplicate (58% confidence).' },
   { time:'2026-06-28 11:15', msg:'SAP AM Module delta detected on FA-//PSTG-AMS-02 (Owner Team) — queued for review.' },
   { time:'2026-06-27 16:40', msg:'Automated match/merge run completed — 21 assets scanned, 3 conflicts opened, 0 auto-resolved (below confidence threshold).' }
